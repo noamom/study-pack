@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+ <meta name="apple-mobile-web-app-capable" content="yes" />
+ <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+ <title>מרכז ההכנה למבחנים</title>
+ <style>
+ :root {
+ --bg: #f4f7fb;
+ --card: #ffffff;
+ --text: #1e293b;
+ --muted: #64748b;
+ --primary: #2563eb;
+ --primary-dark: #1d4ed8;
+ --primary-soft: #eff6ff;
+ --accent: #0f766e;
+ --accent-soft: #f0fdfa;
+ --warn: #b45309;
+ --warn-soft: #fffbeb;
+ --danger: #b91c1c;
+ --danger-soft: #fef2f2;
+ --success: #15803d;
+ --success-soft: #f0fdf4;
+ --border: #e2e8f0;
+ --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+ --radius: 14px;
+ }
+ * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+ html { -webkit-text-size-adjust: 100%; }
+ body {
+ margin: 0;
+ font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+ background: var(--bg);
+ color: var(--text);
+ line-height: 1.65;
+ }
+ .container {
+ max-width: 960px;
+ margin: 0 auto;
+ padding: 16px 14px calc(64px + env(safe-area-inset-bottom));
+ }
+ .ios-notice {
+ background: var(--warn-soft);
+ border: 1px solid #fde68a;
+ color: var(--warn);
+ border-radius: 10px;
+ padding: 10px 14px;
+ margin-bottom: 14px;
+ font-size: 0.88rem;
+ }
+ header {
+ background: var(--card);
+ border: 1px solid var(--border);
+ border-radius: var(--radius);
+ padding: 16px 18px;
+ margin-bottom: 18px;
+ box-shadow: var(--shadow);
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ }
+ .brand h1 { margin: 0; font-size: 1.3rem; color: #0f172a; }
+ .brand p { margin: 2px 0 0; font-size: 0.9rem; color: var(--muted); }
+ .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+ button {
+ font-family: inherit;
+ cursor: pointer;
+ touch-action: manipulation;
+ -webkit-appearance: none;
+ appearance: none;
+ border-radius: 10px;
+ border: 1px solid var(--border);
+ background: var(--card);
+ color: var(--text);
+ padding: 10px 14px;
+ font-size: 0.95rem;
+ font-weight: 600;
+ transition: background 0.15s ease, border-color 0.15s ease;
+ }
+ button:hover { background: #f8fafc; }
+ button:active { transform: scale(0.99); }
+ button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+ button.primary:hover { background: var(--primary-dark); }
+ button.ghost { background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
+ button.ghost:hover { color: var(--text); background: #f1f5f9; }
+ button.small { padding: 7px 12px; font-size: 0.86rem; }
+ .card {
+ background: var(--card);
+ border: 1px solid var(--border);
+ border-radius: var(--radius);
+ padding: 18px;
+ margin-bottom: 14px;
+ box-shadow: var(--shadow);
+ }
+ .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+ .profile-card {
+ display: block;
+ width: 100%;
+ border: 2px solid var(--border);
+ border-radius: 12px;
+ padding: 16px;
+ cursor: pointer;
+ touch-action: manipulation;
+ transition: all 0.15s ease;
+ background: #fff;
+ text-align: right;
+ color: var(--text);
+ }
+ .profile-card:hover, .profile-card.active { border-color: var(--primary); background: var(--primary-soft); }
+ .profile-name { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
+ .profile-meta { font-size: 0.88rem; color: var(--muted); font-weight: 400; }
+ .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+ .tab-btn {
+ padding: 9px 16px;
+ border-radius: 999px;
+ background: var(--card);
+ border: 1px solid var(--border);
+ color: var(--muted);
+ font-weight: 600;
+ }
+ .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+ .badge {
+ display: inline-block;
+ padding: 3px 10px;
+ border-radius: 999px;
+ font-size: 0.78rem;
+ font-weight: 600;
+ background: var(--primary-soft);
+ color: var(--primary-dark);
+ margin-bottom: 8px;
+ }
+ .badge.source { background: var(--accent-soft); color: var(--accent); }
+ .topic-header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
+ .topic-header h3 { margin: 0; font-size: 1.18rem; }
+ .section-block { margin-bottom: 14px; }
+ .section-block h4 { margin: 0 0 4px; font-size: 1rem; color: #0f172a; }
+ .section-block p { margin: 0; color: #334155; }
+ .callout { border-radius: 10px; padding: 12px 14px; margin-top: 12px; font-size: 0.94rem; }
+ .callout.example { background: var(--primary-soft); border-right: 4px solid var(--primary); }
+ .callout.trap { background: var(--warn-soft); border-right: 4px solid var(--warn); }
+ .callout.check { background: var(--accent-soft); border-right: 4px solid var(--accent); }
+ .callout strong { display: block; margin-bottom: 4px; }
+ .understanding-bar {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ margin-top: 16px;
+ padding-top: 12px;
+ border-top: 1px dashed var(--border);
+ }
+ .check-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; }
+ .check-label input[type="checkbox"] { width: 20px; height: 20px; }
+ .rating-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+ .rate-btn { width: 38px; height: 38px; padding: 0; border-radius: 8px; font-weight: 700; }
+ .rate-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+ .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin: 8px 0 4px; }
+ .progress-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.25s ease; }
+ .flashcard {
+ width: 100%;
+ border: 2px solid var(--border);
+ border-radius: 14px;
+ padding: 28px 20px;
+ text-align: center;
+ cursor: pointer;
+ touch-action: manipulation;
+ min-height: 180px;
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ align-items: center;
+ background: #f8fafc;
+ color: var(--text);
+ transition: all 0.2s ease;
+ }
+ .flashcard.flipped { background: var(--success-soft); border-color: #86efac; }
+ .flashcard-label { font-size: 0.84rem; color: var(--muted); margin-bottom: 10px; font-weight: 600; }
+ .flashcard-text { font-size: 1.15rem; font-weight: 600; max-width: 640px; }
+ .option-btn { display: block; width: 100%; text-align: right; margin-bottom: 8px; padding: 12px 14px; background: #fff; }
+ .option-btn.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+ .option-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+ textarea {
+ width: 100%;
+ min-height: 100px;
+ border: 1px solid var(--border);
+ border-radius: 10px;
+ padding: 10px;
+ font-family: inherit;
+ font-size: 16px;
+ resize: vertical;
+ -webkit-appearance: none;
+ }
+ .parent-drawer { margin-top: 24px; border: 1px dashed #94a3b8; border-radius: 12px; padding: 16px; background: #f8fafc; }
+ .hidden { display: none !important; }
+ .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+ .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
+ .stat-val { font-size: 1.4rem; font-weight: 700; color: var(--primary-dark); }
+ .stat-lbl { font-size: 0.82rem; color: var(--muted); }
+ </style>
+</head>
+<body>
+ <div class="container">
+ <div id="storageNotice" class="ios-notice hidden">
+ הדפדפן חסם שמירה מקומית (מצב קובץ מקומי / Safari). אפשר ללמוד כרגיל, אך ההתקדמות לא תישמר לאחר סגירת הדף. לשמירה קבועה מומלץ לפתוח דרך קישור אינטרנטי.
+ </div>
+
+ <header>
+ <div class="brand">
+ <h1>מרכז ההכנה למבחנים</h1>
+ <p id="headerSubtitle">בחרו שם ומקצוע כדי להתחיל ללמוד</p>
+ </div>
+ <div class="header-actions">
+ <button id="switchBtn" type="button" class="hidden" onclick="showSelector()">החלפת ילד / מקצוע</button>
+ <button type="button" class="ghost small" onclick="toggleParentDrawer()">ניהול הורה</button>
+ </div>
+ </header>
+
+ <section id="selectorView" class="card">
+ <h2 style="margin-top:0;">1. מי לומד/ת היום?</h2>
+ <div id="profilesGrid" class="grid-2"></div>
+ <div id="subjectSection" class="hidden" style="margin-top:20px;">
+ <h2>2. באיזה מקצוע מתכוננים?</h2>
+ <div id="subjectsGrid" class="grid-2"></div>
+ </div>
+ </section>
+
+ <section id="studyView" class="hidden">
+ <div class="card" style="padding:16px 18px;">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+ <div>
+ <strong id="examTitle" style="font-size:1.1rem;"></strong>
+ <div id="sourceBasis" style="font-size:0.84rem;color:var(--muted);"></div>
+ </div>
+ <div style="text-align:left;min-width:160px;">
+ <span id="progressText" style="font-size:0.86rem;font-weight:600;color:var(--accent);"></span>
+ <div class="progress-wrap"><div id="progressFill" class="progress-fill"></div></div>
+ </div>
+ </div>
+ </div>
+
+ <div class="tabs">
+ <button type="button" class="tab-btn active" data-tab="summaries" onclick="switchTab('summaries')">סיכומים מפורטים</button>
+ <button type="button" class="tab-btn" data-tab="flashcards" onclick="switchTab('flashcards')">כרטיסיות</button>
+ <button type="button" class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">תרגול</button>
+ <button type="button" class="tab-btn" data-tab="overview" onclick="switchTab('overview')">סיכום התקדמות</button>
+ </div>
+
+ <div id="tabSummaries"></div>
+ <div id="tabFlashcards" class="hidden"></div>
+ <div id="tabQuiz" class="hidden"></div>
+ <div id="tabOverview" class="hidden"></div>
+ </section>
+
+ <section id="parentDrawer" class="parent-drawer hidden">
+ <h3 style="margin-top:0;">מגירת הורה — ניהול חבילות JSON</h3>
+ <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">
+ כאן אפשר לצפות בחבילת ה-JSON הפעילה, להעתיק אותה, או להדביק חבילה מעודכנת.
+ </p>
+ <textarea id="parentJsonArea" dir="ltr" style="font-family:monospace;min-height:180px;"></textarea>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+ <button type="button" class="primary small" onclick="importParentJson()">שמור חבילת JSON</button>
+ <button type="button" class="small" onclick="loadCurrentJsonToBox()">טען חבילה פעילה</button>
+ <button type="button" class="small" onclick="exportCurrentJson()">העתק JSON</button>
+ <button type="button" class="small" onclick="resetCurrentProgress()">אפס התקדמות לפרופיל הנוכחי</button>
+ </div>
+ <div id="parentMsg" style="margin-top:8px;font-size:0.88rem;"></div>
+ </section>
+ </div>
+
+ <script>
+ const memoryStore = {};
+ let storageAvailable = true;
+ try {
+ const testKey = "__study_test__";
+ window.localStorage.setItem(testKey, "1");
+ window.localStorage.removeItem(testKey);
+ } catch (e) { storageAvailable = false; }
+
+ const safeStorage = {
+ getItem: function(key) {
+ if (storageAvailable) {
+ try { return window.localStorage.getItem(key); } catch (e) {}
+ }
+ return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+ },
+ setItem: function(key, val) {
+ memoryStore[key] = val;
+ if (storageAvailable) {
+ try { window.localStorage.setItem(key, val); } catch (e) {}
+ }
+ },
+ removeItem: function(key) {
+ delete memoryStore[key];
+ if (storageAvailable) {
+ try { window.localStorage.removeItem(key); } catch (e) {}
+ }
+ }
+ };
+
+ const EMBEDDED_PACKS = [
+ {
+ "schema_version": "1.4",
+ "child_id": "shay",
+ "child_name": "שי",
+ "grade": "ח'",
+ "subject": "science",
+ "subject_label": "מדעים",
+ "exam_id": "dec_2026_science_v3",
+ "exam_title": "מבחן דצמבר — פרקים 1, 2 ו-3 (מורחב)",
+ "source_basis": "צילומי מסך + סריקות PDF מתיקיית 'מדעים - מבחן דצמבר' ב-Google Drive (מטח)",
+ "topics": [
+ {
+ "id": "atom_structure",
+ "title": "פרק 1: מבנה האטום, מודלים ומספרים יסודיים",
+ "source_tag": "מבוסס על צילומי הדרייב (מטח)",
+ "short_summary": "האטום הוא אבן הבניין הבסיסית של החומר. זהות היסוד נקבעת לפי מספר הפרוטונים (מספר אטומי), ובאטום ניטרלי מספר הפרוטונים שווה למספר האלקטרונים.",
+ "detailed_sections": [
+ { "heading": "מודלים של האטום והפרופורציות", "text": "המודל המדעי המקובל הוא מודל ענן האלקטרונים. לצורכי לימוד משתמשים במודל מעגלי פשוט. בדימוי אצטדיון כדורגל — גרעין האטום זעיר מאוד ביחס לנפח האטום כולו." },
+ { "heading": "מספר אטומי, ניטרליות ומסה אטומית", "text": "מספר אטומי = מספר הפרוטונים. באטום ניטרלי: מספר פרוטונים = מספר אלקטרונים. מסה אטומית בקירוב = פרוטונים + ניטרונים." },
+ { "heading": "כוחות ולכידות הגרעין", "text": "מטענים מנוגדים מושכים, מטענים זהים דוחים. בגרעין פועל כוח גרעיני חזק." }
+ ],
+ "worked_example": "מנדלביום (Md): 101 פרוטונים, 157 ניטרונים → מסה אטומית בקירוב 258. פלטינה (Pt) ניטרלית (78) → 78 אלקטרונים.",
+ "exam_trap": "שינוי בפרוטונים משנה את היסוד; שינוי באלקטרונים יוצר יון.",
+ "notebook_check": "לוודא מסה אטומית של Pt והשוואת He מול Xe."
+ },
+ {
+ "id": "periodic_table_ions_body",
+ "title": "פרק 1: הטבלה המחזורית, יונים ויסודות בגוף",
+ "source_tag": "מבוסס על צילומי הדרייב (מטח)",
+ "short_summary": "שורות מציינות מספר אטומי עולה וטורים משפחות כימיות. עודף אלקטרונים יוצר יון שלילי; חוסר יוצר יון חיובי.",
+ "detailed_sections": [
+ { "heading": "ארגון הטבלה ויסודות בגוף", "text": "כ-98% ממסת הגוף: O, C, H, N. יסודות קורט כמו מוליבדן (Mo) חיוניים באחוז מזערי." }
+ ],
+ "worked_example": "ארסן (As, 33 פרוטונים) עם 36 אלקטרונים → יון שלילי (3-).",
+ "exam_trap": "בדוק תמיד מי גדול יותר: פרוטונים או אלקטרונים.",
+ "notebook_check": "השלמת טבלת היסודות המזיקים (As, Pb, Cd, תליום)."
+ },
+ {
+ "id": "metals_lattice_mercury",
+ "title": "פרק 1: מתכות, אל-מתכות, הסריג המתכתי וכספית",
+ "source_tag": "מבוסס על צילומי הדרייב (מטח)",
+ "short_summary": "סריג מתכתי עם 'ים' של אלקטרונים חופשיים מסביר הולכה וריקוע. כספית (Hg) נוזלית בטמפרטורת החדר.",
+ "detailed_sections": [
+ { "heading": "נחושת מול טיטניום", "text": "נחושת (8.92) למוליכות חשמלית; טיטניום (4.51) קל וחזק לגוף מטוס." }
+ ],
+ "worked_example": "בחירת חומר למעגלים → Cu; לגוף מטוס → Ti.",
+ "exam_trap": "לא כל מוצק בטמפרטורת החדר הוא מתכת.",
+ "notebook_check": "שורה, טור ושכנים של Hg."
+ },
+ {
+ "id": "chemical_families",
+ "title": "פרק 1: משפחות כימיות",
+ "source_tag": "מבוסס על צילומי הדרייב (מטח)",
+ "short_summary": "מתכות אלקליות מגיבות בעוצמה עם מים; הלוגנים פעילים; גזים אצילים יציבים מאוד.",
+ "detailed_sections": [
+ { "heading": "מגמות ותאורה", "text": "ניאון — כתום-אדמדם; ארגון — סגול-כחלחל. הליום בטוח יותר מרדון וכלור." }
+ ],
+ "worked_example": "ניסוי תלמידים בטוח → הליום.",
+ "exam_trap": "נמק תמיד דרך מרחק האלקטרון החיצוני מהגרעין.",
+ "notebook_check": "השלמת פסקאות מהחוברת."
+ },
+ {
+ "id": "compounds_molecules_reactions",
+ "title": "פרק 2: תרכובות, מולקולות ושינויים כימיים",
+ "source_tag": "עודכן מסריקת PDF 14.10",
+ "short_summary": "תרכובת מורכבת מאטומים של יסודות שונים בקשר כימי. בתגובה כימית מגיבים מתפרקים ונוצרים תוצרים חדשים.",
+ "detailed_sections": [
+ { "heading": "מולקולות ונוסחאות כימיות", "text": "מים (H₂O), אמוניה (NH₃), אתנול (C₂H₆O), סוכרוז (C₁₂H₂₂O₁₁)." },
+ { "heading": "בעירה, ניסוי הסיגריות ומגיבים/תוצרים", "text": "בעירה היא שינוי כימי (עלייה מ-600 ל-7,000 חומרים). מגיבים בתחילה → תוצרים בסוף." }
+ ],
+ "worked_example": "אתנול וסוכרוז חולקים C, H, O אך שונים במספר האטומים ובמבנה.",
+ "exam_trap": "התאדות נוזל אינה בעירה.",
+ "notebook_check": "השלמת טבלת המולקולות בתלת-ממד."
+ },
+ {
+ "id": "acids_bases_ph",
+ "title": "פרק 2: חומצות, בסיסים, סולם pH וסתירה",
+ "source_tag": "עודכן מסריקת PDF 14.11",
+ "short_summary": "סולם pH (0–14): מתחת ל-7 חומצה, 7 ניטרלי, מעל 7 בסיס. תגובת סתירה מתרחשת בין חומצה לבסיס.",
+ "detailed_sections": [
+ { "heading": "גרף סתירה", "text": "שלב א': עלייה איטית בחומצה; שלב ב': קפיצה חדה סביב הניטרול; שלב ג': עלייה איטית בעודף בסיס." }
+ ],
+ "worked_example": "צחצוח שיניים אחרי משקה חומצי מסייע לסתור חומציות.",
+ "exam_trap": "הקפיצה החדה היא סביב נקודת השוויון בין החומצה לבסיס.",
+ "notebook_check": "טבלת 10 החומרים במשימה 15."
+ },
+ {
+ "id": "mixtures_solutions_alloys",
+ "title": "פרק 3: תערובות — אחידות ולא אחידות, תמיסות ומסגים",
+ "source_tag": "עודכן מסריקת PDF 14.14",
+ "short_summary": "בתערובת המרכיבים שומרים על תכונותיהם; תכונות התערובת הן צירוף המשתנה לפי יחס כמותי.",
+ "detailed_sections": [
+ { "heading": "אחידות מול לא אחידה ומסגים", "text": "תמיסה/מסג = תערובת אחידה. מים+חול / מים+שמן = תערובת לא אחידה." }
+ ],
+ "worked_example": "שייק פירות הוא תערובת לא אחידה.",
+ "exam_trap": "בתערובת אין יצירת חומר חדש כמו בתרכובת.",
+ "notebook_check": "טבלת 6 התערובות ו-3 חפצים מתכתיים."
+ }
+ ],
+ "flashcards": [
+ { "topic_id": "atom_structure", "front": "מה קובע את זהות היסוד הכימי?", "back": "המספר האטומי — מספר הפרוטונים שבגרעין האטום." },
+ { "topic_id": "periodic_table_ions_body", "front": "מתי אטום הופך ליון שלילי?", "back": "כאשר יש בו יותר אלקטרונים מפרוטונים." },
+ { "topic_id": "metals_lattice_mercury", "front": "מדוע כספית (Hg) מסוכנת יותר ממתכת מוצקה רגילה?", "back": "כי היא נוזלית בטמפרטורת החדר, מתפשטת בקלות ועלולה לשחרר אדים רעילים." },
+ { "topic_id": "chemical_families", "front": "איזה אור פולטים ניאון וארגון בזרם חשמלי?", "back": "ניאון — כתום-אדמדם; ארגון — סגול-כחלחל." },
+ { "topic_id": "compounds_molecules_reactions", "front": "מהם מגיבים ומהם תוצרים בתגובה כימית?", "back": "מגיבים הם החומרים בתחילת התהליך; תוצרים הם החומרים החדשים המתקבלים בסופו." },
+ { "topic_id": "compounds_molecules_reactions", "front": "למה עולה מספר החומרים בסיגריה מ-600 ל-7,000 בעת הבעירה?", "back": "כי בעירה יוצרת שינוי כימי שבו חומרים קיימים מתפרקים ונוצרים חומרים חדשים." },
+ { "topic_id": "compounds_molecules_reactions", "front": "מהי הנוסחה הכימית של מים, אמוניה ואתנול?", "back": "מים: H₂O | אמוניה: NH₃ | אתנול: C₂H₆O." },
+ { "topic_id": "compounds_molecules_reactions", "front": "האם שני חומרים מאותם סוגי אטומים הם בהכרח אותו חומר?", "back": "לא — מספר האטומים והמבנה המולקולרי קובעים את תכונות החומר (למשל אתנול מול סוכרוז)." },
+ { "topic_id": "acids_bases_ph", "front": "מה קורה ל-pH כשמוסיפים בסיס לחומצה (תגובת סתירה)?", "back": "ערך ה-pH עולה. סביב נקודת השוויון בין החומצה לבסיס יש עלייה חדה ומהירה ב-pH." },
+ { "topic_id": "acids_bases_ph", "front": "איזה טווח ערכי pH מאפיין חומצה, ניטרלי ובסיס?", "back": "חומצה: מתחת ל-7 | ניטרלי: סביב 7 | בסיס: מעל 7 (עד 14)." },
+ { "topic_id": "acids_bases_ph", "front": "למה חשוב לצחצח שיניים אחרי שתיית משקאות חומציים?", "back": "חומצה פוגעת באמייל השן; משחת שיניים בסיסית מסייעת להחזיר את הסביבה לפחות חומצית." },
+ { "topic_id": "mixtures_solutions_alloys", "front": "מה ההבדל בין תערובת אחידה לתערובת לא אחידה?", "back": "בתערובת אחידה (כמו מי מלח) אי אפשר להבחין בין המרכיבים והיא נראית אחידה; בלא אחידה (כמו מים ושמן/חול) ניתן להבחין בין המרכיבים או בשכבות." },
+ { "topic_id": "mixtures_solutions_alloys", "front": "מהו מסג?", "back": "תערובת אחידה של מתכת עם מתכת אחרת או יסוד נוסף, שמטרתה לשפר תכונות לעומת חומרי המקור." },
+ { "topic_id": "mixtures_solutions_alloys", "front": "מה קורה לתכונות תערובת כשמשנים את היחס הכמותי בין המרכיבים?", "back": "תכונות התערובת משתנות (למשל צמיגות ומרקם של בצק/בלילה כשמוסיפים מים)." }
+ ],
+ "questions": [
+ {
+ "id": "q1",
+ "type": "mcq",
+ "topic_id": "atom_structure",
+ "prompt": "מהו המספר האטומי של יסוד שיש לו 101 פרוטונים, 157 ניטרונים ו-101 אלקטרונים?",
+ "options": ["101", "157", "258", "202"],
+ "answer_index": 0,
+ "explanation": "המספר האטומי שווה למספר הפרוטונים (101)."
+ },
+ {
+ "id": "q2",
+ "type": "mcq",
+ "topic_id": "metals_lattice_mercury",
+ "prompt": "לאיזה ייעוד מתאים יותר טיטניום (צפיפות 4.51) לעומת נחושת (צפיפות 8.92)?",
+ "options": ["למבנה קל וחזק של מטוס נוסעים", "להולכת חשמל עדינה בלבד", "ליצירת גז אציל לתאורה", "לניקוי אסלות"],
+ "answer_index": 0,
+ "explanation": "טיטניום קל וחזק יותר, ולכן מתאים לגוף מטוס."
+ },
+ {
+ "id": "q3",
+ "type": "mcq",
+ "topic_id": "compounds_molecules_reactions",
+ "prompt": "מהו ההבדל העיקרי בין סיגריה רגילה לסיגריה אלקטרונית?",
+ "options": ["בסיגריה אלקטרונית נוזל מתחמם ומתאדה ללא בעירה", "רק בסיגריה רגילה יש חומרים מזיקים", "רק בסיגריה רגילה יש ניקוטין", "אין כל הבדל כימי"],
+ "answer_index": 0,
+ "explanation": "בסיגריה אלקטרונית לא מתרחשת בעירה של טבק, אך היא עדיין מזיקה."
+ },
+ {
+ "id": "q4",
+ "type": "mcq",
+ "topic_id": "compounds_molecules_reactions",
+ "prompt": "איזו מולקולה מורכבת מאטום חנקן אחד ומשלושה אטומי מימן?",
+ "options": ["אמוניה (NH₃)", "מים (H₂O)", "אתנול (C₂H₆O)", "פחמן דו-חמצני (CO₂)"],
+ "answer_index": 0,
+ "explanation": "נוסחת האמוניה היא NH₃."
+ },
+ {
+ "id": "q5",
+ "type": "mcq",
+ "topic_id": "acids_bases_ph",
+ "prompt": "בגרף סתירה (הוספת בסיס לחומצה), באיזה שלב ערך ה-pH עולה במהירות?",
+ "options": ["כשכמות החומצה וכמות הבסיס כמעט שוות", "כשיש עודף גדול מאוד של חומצה", "כשיש עודף גדול מאוד של בסיס", "לפני שהוסיפו בסיס בכלל"],
+ "answer_index": 0,
+ "explanation": "סביב נקודת השוויון כל טיפה של בסיס משנה את ה-pH בחדות."
+ },
+ {
+ "id": "q6",
+ "type": "mcq",
+ "topic_id": "acids_bases_ph",
+ "prompt": "חומר שנמדד לו pH = 2 הוא:",
+ "options": ["חומצה חזקה", "בסיס חזק", "תמיסה ניטרלית", "מסג"],
+ "answer_index": 0,
+ "explanation": "ערכים נמוכים מאוד בסולם pH (קרובים ל-0–3) מציינים חומצה חזקה."
+ },
+ {
+ "id": "q7",
+ "type": "mcq",
+ "topic_id": "mixtures_solutions_alloys",
+ "prompt": "איזו מהתערובות הבאות היא תערובת אחידה?",
+ "options": ["מים ומלח (לאחר בחישה)", "מים ושמן", "מים וחול", "חול ומלח"],
+ "answer_index": 0,
+ "explanation": "מלח מומס במים יוצר תמיסה אחידה."
+ },
+ {
+ "id": "q8",
+ "type": "mcq",
+ "topic_id": "mixtures_solutions_alloys",
+ "prompt": "מה נכון לומר על מסג?",
+ "options": ["הוא תערובת אחידה שבה מעורבבים מתכות או יסודות לשיפור תכונות", "הוא תמיד יסוד טהור משורה 1", "הוא תמיד נוזל בטמפרטורת החדר", "הוא תמיד תערובת לא אחידה בשכבות"],
+ "answer_index": 0,
+ "explanation": "מסג הוא תערובת אחידה של מתכת עם מתכות/יסודות נוספים."
+ },
+ {
+ "id": "q9",
+ "type": "open",
+ "topic_id": "compounds_molecules_reactions",
+ "prompt": "הסבר מדוע אתנול (C₂H₆O) וסוכרוז (C₁₂H₂₂O₁₁) אינם אותו חומר אף ששניהם בנויים מ-C, H ו-O.",
+ "model_answer": "משום שמספר האטומים מכל יסוד והמבנה המולקולרי שונים — ולכן גם תכונות החומר שונות."
+ },
+ {
+ "id": "q10",
+ "type": "open",
+ "topic_id": "mixtures_solutions_alloys",
+ "prompt": "מה ההבדל בין תרכובת (פרק 2) לבין תערובת (פרק 3) מבחינת שמירה על תכונות המרכיבים?",
+ "model_answer": "בתערובת כל מרכיב שומר על תכונותיו והתכונות משתנות עם היחס הכמותי; בתרכובת נוצר חומר חדש בקשר כימי שתכונותיו שונות מהיסודות המרכיבים אותו."
+ }
+ ]
+ },
+ {
+ "schema_version": "1.4",
+ "child_id": "maya",
+ "child_name": "מאיה",
+ "grade": "ו'",
+ "subject": "general",
+ "subject_label": "חבילת פתיחה",
+ "exam_id": "maya_placeholder",
+ "exam_title": "מוכן להעלאת חומרי לימוד",
+ "source_basis": "טרם הועלו חומרים לתיקיית הדרייב של מאיה",
+ "topics": [{ "id": "maya_t1", "title": "דוגמה — ממתין לחומרי הלימוד", "source_tag": "טיוטת מערכת", "short_summary": "ברגע שיועלו צילומים או סיכומים לתיקייה של מאיה, אפשר יהיה לעדכן כאן חבילה מותאמת אישית.", "detailed_sections": [], "worked_example": "", "exam_trap": "", "notebook_check": "" }],
+ "flashcards": [],
+ "questions": []
+ },
+ {
+ "schema_version": "1.4",
+ "child_id": "natalie",
+ "child_name": "נטלי",
+ "grade": "ד'",
+ "subject": "general",
+ "subject_label": "חבילת פתיחה",
+ "exam_id": "natalie_placeholder",
+ "exam_title": "מוכן להעלאת חומרי לימוד",
+ "source_basis": "טרם הועלו חומרים לתיקיית הדרייב של נטלי",
+ "topics": [{ "id": "natalie_t1", "title": "דוגמה — ממתין לחומרי הלימוד", "source_tag": "טיוטת מערכת", "short_summary": "ברגע שיועלו צילומים או סיכומים לתיקייה של נטלי, אפשר יהיה לעדכן כאן חבילה מותאמת אישית.", "detailed_sections": [], "worked_example": "", "exam_trap": "", "notebook_check": "" }],
+ "flashcards": [],
+ "questions": []
+ },
+ {
+ "schema_version": "1.4",
+ "child_id": "ziv",
+ "child_name": "זיו",
+ "grade": "ב'",
+ "subject": "general",
+ "subject_label": "חבילת פתיחה",
+ "exam_id": "ziv_placeholder",
+ "exam_title": "מוכן להעלאת חומרי לימוד",
+ "source_basis": "טרם הועלו חומרים לתיקיית הדרייב של זיו",
+ "topics": [{ "id": "ziv_t1", "title": "דוגמה — ממתין לחומרי הלימוד", "source_tag": "טיוטת מערכת", "short_summary": "ברגע שיועלו צילומים או סיכומים לתיקייה של זיו, אפשר יהיה לעדכן כאן חבילה מותאמת אישית.", "detailed_sections": [], "worked_example": "", "exam_trap": "", "notebook_check": "" }],
+ "flashcards": [],
+ "questions": []
+ }
+ ];
+
+ const CUSTOM_PACKS_KEY = "study_pack_custom_packs_v1";
+ let packs = [];
+ let selectedChildId = null;
+ let currentPack = null;
+ let currentCardIdx = 0;
+ let cardFlipped = false;
+
+ function loadAllPacks() {
+ let custom = [];
+ try { custom = JSON.parse(safeStorage.getItem(CUSTOM_PACKS_KEY) || "[]"); } catch (e) { custom = []; }
+ const map = new Map();
+ EMBEDDED_PACKS.forEach(p => map.set(p.child_id + "::" + p.subject, p));
+ custom.forEach(p => map.set(p.child_id + "::" + p.subject, p));
+ packs = Array.from(map.values());
+ }
+ function stateKey(pack) { return "study_state::" + pack.child_id + "::" + pack.subject + "::" + pack.exam_id; }
+ function loadState(pack) { try { return JSON.parse(safeStorage.getItem(stateKey(pack)) || "{}") || {}; } catch (e) { return {}; } }
+ function saveState(pack, state) { safeStorage.setItem(stateKey(pack), JSON.stringify(state)); }
+ function getUniqueChildren() {
+ const m = new Map();
+ packs.forEach(p => { if (!m.has(p.child_id)) m.set(p.child_id, { id: p.child_id, name: p.child_name, grade: p.grade }); });
+ return Array.from(m.values());
+ }
+ function renderSelector() {
+ const grid = document.getElementById("profilesGrid");
+ grid.innerHTML = "";
+ getUniqueChildren().forEach(ch => {
+ const el = document.createElement("button");
+ el.type = "button";
+ el.className = "profile-card" + (selectedChildId === ch.id ? " active" : "");
+ el.innerHTML = '<div class="profile-name">' + ch.name + '</div><div class="profile-meta">כיתה ' + ch.grade + '</div>';
+ el.onclick = function() { selectedChildId = ch.id; renderSelector(); renderSubjects(); };
+ grid.appendChild(el);
+ });
+ }
+ function renderSubjects() {
+ const sec = document.getElementById("subjectSection");
+ const grid = document.getElementById("subjectsGrid");
+ if (!selectedChildId) { sec.classList.add("hidden"); return; }
+ sec.classList.remove("hidden");
+ grid.innerHTML = "";
+ packs.filter(p => p.child_id === selectedChildId).forEach(p => {
+ const el = document.createElement("button");
+ el.type = "button";
+ el.className = "profile-card";
+ el.innerHTML = '<div class="profile-name">' + p.subject_label + '</div><div class="profile-meta">' + p.exam_title + '</div>';
+ el.onclick = function() { openPack(p); };
+ grid.appendChild(el);
+ });
+ }
+ function showSelector() {
+ currentPack = null;
+ document.getElementById("selectorView").classList.remove("hidden");
+ document.getElementById("studyView").classList.add("hidden");
+ document.getElementById("switchBtn").classList.add("hidden");
+ document.getElementById("headerSubtitle").textContent = "בחרו שם ומקצוע כדי להתחיל ללמוד";
+ renderSelector(); renderSubjects();
+ }
+ function openPack(pack) {
+ currentPack = pack; currentCardIdx = 0; cardFlipped = false;
+ document.getElementById("selectorView").classList.add("hidden");
+ document.getElementById("studyView").classList.remove("hidden");
+ document.getElementById("switchBtn").classList.remove("hidden");
+ document.getElementById("headerSubtitle").textContent = pack.child_name + " • כיתה " + pack.grade + " • " + pack.subject_label;
+ document.getElementById("examTitle").textContent = pack.exam_title;
+ document.getElementById("sourceBasis").textContent = pack.source_basis || "";
+ updateProgress(); switchTab("summaries"); loadCurrentJsonToBox();
+ }
+ function switchTab(tab) {
+ document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+ ["Summaries", "Flashcards", "Quiz", "Overview"].forEach(name => {
+ document.getElementById("tab" + name).classList.toggle("hidden", name.toLowerCase() !== tab);
+ });
+ if (tab === "summaries") renderSummaries();
+ if (tab === "flashcards") renderFlashcards();
+ if (tab === "quiz") renderQuiz();
+ if (tab === "overview") renderOverview();
+ }
+ function updateProgress() {
+ if (!currentPack) return;
+ const st = loadState(currentPack);
+ const topics = currentPack.topics || [];
+ const done = topics.filter(t => st.topics && st.topics[t.id] && st.topics[t.id].understood).length;
+ const pct = topics.length ? Math.round((done / topics.length) * 100) : 0;
+ document.getElementById("progressText").textContent = done + "/" + topics.length + " נושאים הובנו (" + pct + "%)";
+ document.getElementById("progressFill").style.width = pct + "%";
+ }
+ function renderSummaries() {
+ const box = document.getElementById("tabSummaries");
+ const st = loadState(currentPack);
+ st.topics = st.topics || {};
+ box.innerHTML = "";
+ (currentPack.topics || []).forEach((t, idx) => {
+ const ts = st.topics[t.id] || { understood: false, rating: 0 };
+ const card = document.createElement("div");
+ card.className = "card";
+ const sectionsHtml = (t.detailed_sections || []).map(s =>
+ '<div class="section-block"><h4>' + s.heading + '</h4><p>' + s.text + '</p></div>'
+ ).join("");
+ let callouts = "";
+ if (t.worked_example) callouts += '<div class="callout example"><strong>דוגמה פתורה:</strong>' + t.worked_example + '</div>';
+ if (t.exam_trap) callouts += '<div class="callout trap"><strong>מלכודת מבחן:</strong>' + t.exam_trap + '</div>';
+ if (t.notebook_check) callouts += '<div class="callout check"><strong>מה לבדוק במחברת / בספר:</strong>' + t.notebook_check + '</div>';
+ const ratingBtns = [1, 2, 3, 4, 5].map(n =>
+ '<button type="button" class="rate-btn ' + (ts.rating === n ? "selected" : "") + '" onclick="setTopicRating(\'' + t.id + '\', ' + n + ')">' + n + '</button>'
+ ).join("");
+ card.innerHTML =
+ '<div class="topic-header"><span class="badge source">' + (t.source_tag || "סיכום לימודי") + '</span><h3>' + (idx + 1) + '. ' + t.title + '</h3></div>' +
+ '<p style="font-weight:500;color:#0f172a;margin-top:0;">' + t.short_summary + '</p>' + sectionsHtml + callouts +
+ '<div class="understanding-bar"><label class="check-label"><input type="checkbox" ' + (ts.understood ? "checked" : "") + ' onchange="toggleUnderstood(\'' + t.id + '\', this.checked)" />קראתי והבנתי</label>' +
+ '<div class="rating-group"><span style="font-size:0.86rem;color:var(--muted);margin-left:4px;">רמת הבנה (1–5):</span>' + ratingBtns + '</div></div>';
+ box.appendChild(card);
+ });
+ }
+ function toggleUnderstood(topicId, val) {
+ const st = loadState(currentPack);
+ st.topics = st.topics || {};
+ st.topics[topicId] = st.topics[topicId] || { understood: false, rating: 0 };
+ st.topics[topicId].understood = val;
+ saveState(currentPack, st); updateProgress();
+ }
+ function setTopicRating(topicId, n) {
+ const st = loadState(currentPack);
+ st.topics = st.topics || {};
+ st.topics[topicId] = st.topics[topicId] || { understood: false, rating: 0 };
+ st.topics[topicId].rating = n;
+ saveState(currentPack, st); renderSummaries();
+ }
+ function renderFlashcards() {
+ const box = document.getElementById("tabFlashcards");
+ const cards = currentPack.flashcards || [];
+ if (!cards.length) { box.innerHTML = '<div class="card"><p>אין כרגע כרטיסיות בחבילה זו.</p></div>'; return; }
+ const c = cards[currentCardIdx % cards.length];
+ box.innerHTML =
+ '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+ '<strong>כרטיסייה ' + ((currentCardIdx % cards.length) + 1) + ' מתוך ' + cards.length + '</strong><span style="font-size:0.85rem;color:var(--muted);">לחצו כדי להפוך</span></div>' +
+ '<button type="button" class="flashcard ' + (cardFlipped ? "flipped" : "") + '" onclick="flipCard()">' +
+ '<div class="flashcard-label">' + (cardFlipped ? "תשובה" : "שאלה") + '</div><div class="flashcard-text">' + (cardFlipped ? c.back : c.front) + '</div></button>' +
+ '<div style="display:flex;justify-content:space-between;margin-top:14px;"><button type="button" onclick="prevCard()">הקודמת</button><button type="button" class="primary" onclick="nextCard()">הבאה</button></div></div>';
+ }
+ function flipCard() { cardFlipped = !cardFlipped; renderFlashcards(); }
+ function nextCard() { currentCardIdx++; cardFlipped = false; renderFlashcards(); }
+ function prevCard() {
+ const len = (currentPack.flashcards || []).length;
+ if (!len) return;
+ currentCardIdx = (currentCardIdx - 1 + len) % len;
+ cardFlipped = false; renderFlashcards();
+ }
+ function renderQuiz() {
+ const box = document.getElementById("tabQuiz");
+ const qs = currentPack.questions || [];
+ if (!qs.length) { box.innerHTML = '<div class="card"><p>אין כרגע שאלות תרגול בחבילה זו.</p></div>'; return; }
+ const st = loadState(currentPack); st.quiz = st.quiz || {}; box.innerHTML = "";
+ qs.forEach((q, idx) => {
+ const card = document.createElement("div"); card.className = "card";
+ if (q.type === "mcq") {
+ const chosen = st.quiz[q.id];
+ const optsHtml = q.options.map((o, oi) => {
+ let cls = "option-btn";
+ if (chosen !== undefined) {
+ if (oi === q.answer_index) cls += " correct";
+ else if (oi === chosen) cls += " wrong";
+ }
+ return '<button type="button" class="' + cls + '" onclick="answerMcq(\'' + q.id + '\', ' + oi + ')">' + o + '</button>';
+ }).join("");
+ const expHtml = chosen !== undefined ? '<div class="callout example" style="margin-top:10px;"><strong>הסבר:</strong>' + (q.explanation || "") + '</div>' : "";
+ card.innerHTML = '<h4 style="margin-top:0;">שאלה ' + (idx + 1) + ': ' + q.prompt + '</h4>' + optsHtml + expHtml;
+ } else {
+ const savedAns = st.quiz[q.id + "_text"] || "";
+ const shown = !!st.quiz[q.id + "_shown"];
+ card.innerHTML = '<h4 style="margin-top:0;">שאלה פתוחה ' + (idx + 1) + ': ' + q.prompt + '</h4>' +
+ '<textarea placeholder="כתבו כאן את התשובה שלכם..." oninput="saveOpenAnswer(\'' + q.id + '\', this.value)">' + savedAns + '</textarea>' +
+ '<button type="button" class="small primary" style="margin-top:8px;" onclick="toggleModelAnswer(\'' + q.id + '\')">' + (shown ? "הסתר תשובת מודל" : "הצג תשובת מודל") + '</button>' +
+ (shown ? '<div class="callout check" style="margin-top:10px;"><strong>תשובת מודל:</strong>' + (q.model_answer || "") + '</div>' : "");
+ }
+ box.appendChild(card);
+ });
+ }
+ function answerMcq(qid, idx) {
+ const st = loadState(currentPack); st.quiz = st.quiz || {}; st.quiz[qid] = idx; saveState(currentPack, st); renderQuiz();
+ }
+ function saveOpenAnswer(qid, val) {
+ const st = loadState(currentPack); st.quiz = st.quiz || {}; st.quiz[qid + "_text"] = val; saveState(currentPack, st);
+ }
+ function toggleModelAnswer(qid) {
+ const st = loadState(currentPack); st.quiz = st.quiz || {}; st.quiz[qid + "_shown"] = !st.quiz[qid + "_shown"]; saveState(currentPack, st); renderQuiz();
+ }
+ function renderOverview() {
+ const box = document.getElementById("tabOverview");
+ const st = loadState(currentPack); const topics = currentPack.topics || [];
+ let done = 0, ratingSum = 0, ratingCount = 0;
+ const rows = topics.map(t => {
+ const ts = (st.topics && st.topics[t.id]) || {};
+ if (ts.understood) done++;
+ if (ts.rating) { ratingSum += ts.rating; ratingCount++; }
+ return '<li><strong>' + t.title + ':</strong> ' + (ts.understood ? "הובן ✅" : "טרם סומן") + (ts.rating ? " — דירוג " + ts.rating + "/5" : "") + '</li>';
+ }).join("");
+ const avg = ratingCount ? (ratingSum / ratingCount).toFixed(1) : "—";
+ box.innerHTML =
+ '<div class="card"><h3 style="margin-top:0;">סיכום התקדמות — ' + currentPack.child_name + ' (' + currentPack.subject_label + ')</h3>' +
+ '<div class="stats-row">' +
+ '<div class="stat-box"><div class="stat-val">' + done + '/' + topics.length + '</div><div class="stat-lbl">נושאים שסומנו כהובנו</div></div>' +
+ '<div class="stat-box"><div class="stat-val">' + avg + '</div><div class="stat-lbl">ממוצע הבנה עצמית</div></div>' +
+ '<div class="stat-box"><div class="stat-val">' + (currentPack.flashcards || []).length + '</div><div class="stat-lbl">כרטיסיות בחבילה</div></div>' +
+ '<div class="stat-box"><div class="stat-val">' + (currentPack.questions || []).length + '</div><div class="stat-lbl">שאלות תרגול</div></div>' +
+ '</div><ul style="margin-top:16px;padding-right:20px;">' + rows + '</ul></div>';
+ }
+ function toggleParentDrawer() {
+ const el = document.getElementById("parentDrawer");
+ el.classList.toggle("hidden");
+ if (!el.classList.contains("hidden")) loadCurrentJsonToBox();
+ }
+ function loadCurrentJsonToBox() { document.getElementById("parentJsonArea").value = JSON.stringify(currentPack || packs[0], null, 2); }
+ function importParentJson() {
+ const msg = document.getElementById("parentMsg");
+ try {
+ const obj = JSON.parse(document.getElementById("parentJsonArea").value);
+ if (!obj.child_id || !obj.subject || !Array.isArray(obj.topics)) throw new Error("חסרים שדות חובה");
+ let custom = [];
+ try { custom = JSON.parse(safeStorage.getItem(CUSTOM_PACKS_KEY) || "[]"); } catch (e) {}
+ custom = custom.filter(p => !(p.child_id === obj.child_id && p.subject === obj.subject));
+ custom.push(obj);
+ safeStorage.setItem(CUSTOM_PACKS_KEY, JSON.stringify(custom));
+ loadAllPacks(); openPack(obj);
+ msg.style.color = "var(--success)"; msg.textContent = "החבילה נשמרה ונטענה בהצלחה!";
+ } catch (e) { msg.style.color = "var(--danger)"; msg.textContent = "שגיאה בקובץ ה-JSON: " + e.message; }
+ }
+ function exportCurrentJson() {
+ const area = document.getElementById("parentJsonArea");
+ const msg = document.getElementById("parentMsg");
+ if (navigator.clipboard && navigator.clipboard.writeText) {
+ navigator.clipboard.writeText(area.value).then(() => {
+ msg.style.color = "var(--accent)"; msg.textContent = "ה-JSON הועתק ללוח.";
+ }).catch(() => { area.focus(); area.select(); document.execCommand("copy"); msg.style.color = "var(--accent)"; msg.textContent = "ה-JSON הועתק ללוח."; });
+ } else { area.focus(); area.select(); document.execCommand("copy"); msg.style.color = "var(--accent)"; msg.textContent = "ה-JSON הועתק ללוח."; }
+ }
+ function resetCurrentProgress() {
+ if (!currentPack) return;
+ safeStorage.removeItem(stateKey(currentPack));
+ updateProgress(); renderSummaries();
+ const msg = document.getElementById("parentMsg");
+ msg.style.color = "var(--warn)"; msg.textContent = "ההתקדמות עבור החבילה הנוכחית אופסה.";
+ }
+
+ if (!storageAvailable) document.getElementById("storageNotice").classList.remove("hidden");
+ loadAllPacks();
+ try {
+ const params = new URLSearchParams(window.location.search);
+ const qChild = params.get("child");
+ const qSubject = params.get("subject");
+ if (qChild && qSubject) {
+ const found = packs.find(p => p.child_id === qChild && p.subject === qSubject);
+ if (found) { selectedChildId = found.child_id; openPack(found); } else showSelector();
+ } else if (qChild) { selectedChildId = qChild; showSelector(); } else showSelector();
+ } catch (e) { showSelector(); }
+ </script>
+</body>
+</html>
