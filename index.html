@@ -499,30 +499,6 @@
 
       <div id="childrenManageList" style="margin-bottom:16px;"></div>
 
-      <div class="card" style="margin-bottom:14px;background:#f0fdfa;border-color:#99f6e4;box-shadow:none;">
-        <h4 style="margin-top:0;color:var(--accent);">העלאת קבצים ישירה לתיקיית המבחן ב-Google Drive</h4>
-        <div class="form-grid" style="margin-bottom:8px;">
-          <div class="field" style="grid-column: 1 / -1;">
-            <label for="driveWebAppUrl">כתובת Google Apps Script Web App (לא חובה — להעלאה אוטומטית בלחיצת כפתור)</label>
-            <input id="driveWebAppUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" oninput="saveDriveWebAppUrl()" />
-          </div>
-          <div class="field">
-            <label for="uploadProfileSelect">בחרו תיקיית מבחן יעד</label>
-            <select id="uploadProfileSelect" onchange="updateUploadTargetPreview()"></select>
-          </div>
-          <div class="field">
-            <label for="driveFileInput">בחרו קבצים (PDF, תמונות, סיכומים)</label>
-            <input id="driveFileInput" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt,.json" />
-          </div>
-        </div>
-        <div id="uploadTargetPreview" style="font-size:0.86rem;color:#334155;margin-bottom:10px;"></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-          <button type="button" class="accent small" onclick="uploadFilesToDrive()">⬆️ העלה קבצים לתיקייה בדרייב</button>
-          <button type="button" class="small" onclick="openSelectedUploadFolder()">פתח תיקיית יעד בדרייב ↗</button>
-        </div>
-        <div id="uploadStatusMsg" style="margin-top:8px;font-size:0.88rem;font-weight:600;"></div>
-      </div>
-
       <div class="card" style="margin-bottom:14px;background:#f8fafc;box-shadow:none;">
         <h4 style="margin-top:0;">הוספה / עריכת פרופיל ילד ותיקיית Drive</h4>
         <div class="form-grid">
@@ -1047,8 +1023,6 @@
           parentView.classList.remove("hidden");
           document.getElementById("headerSubtitle").textContent = "מסך הורה — ניהול ילדים ותיקיות Google Drive";
           renderChildrenManageList();
-          renderUploadProfileOptions();
-          loadDriveWebAppUrl();
           syncSuggestedLevelHint();
           updateLiveDrivePreview();
           loadCurrentJsonToBox();
@@ -1479,12 +1453,11 @@
       saveProfiles();
       loadAllPacks();
       renderChildrenManageList();
-      renderUploadProfileOptions();
       renderSelector();
       selectedChildId = childId;
       renderSubjects();
       msg.style.color = "var(--success)";
-      msg.textContent = "הפרופיל של " + name + " ומבנה תיקיית ה-Drive נשמרו בהצלחה.";
+      msg.textContent = "הפרופיל של " + name + " נשמר בהצלחה.";
     }
 
     function deleteChildProfile(childId, subject) {
@@ -1498,7 +1471,6 @@
       saveProfiles();
       loadAllPacks();
       renderChildrenManageList();
-      renderUploadProfileOptions();
       renderSelector();
       renderSubjects();
     }
@@ -1524,125 +1496,6 @@
           '<div class="drive-tree">' + renderDriveTreeHtml(pr.child_name, pr.subject_label || pr.subject, pr.exam_topic || "מבחן דצמבר") + '</div>' +
           '</div>';
       }).join("");
-    }
-
-    var DRIVE_WEBAPP_URL_KEY = "study_pack_drive_webapp_url_v1";
-
-    function loadDriveWebAppUrl() {
-      var inp = document.getElementById("driveWebAppUrl");
-      if (inp) inp.value = safeStorage.getItem(DRIVE_WEBAPP_URL_KEY) || "";
-    }
-
-    function saveDriveWebAppUrl() {
-      var inp = document.getElementById("driveWebAppUrl");
-      if (inp) safeStorage.setItem(DRIVE_WEBAPP_URL_KEY, inp.value.trim());
-    }
-
-    function renderUploadProfileOptions() {
-      var sel = document.getElementById("uploadProfileSelect");
-      if (!sel) return;
-      var prev = sel.value;
-      sel.innerHTML = profiles.map(function(pr, idx) {
-        var val = pr.child_id + "::" + pr.subject;
-        var label = pr.child_name + " — " + (pr.subject_label || pr.subject) + " (" + (pr.exam_topic || "מבחן דצמבר") + ")";
-        return '<option value="' + escapeJsAttr(val) + '">' + label + '</option>';
-      }).join("");
-      if (prev && Array.prototype.some.call(sel.options, function(o) { return o.value === prev; })) {
-        sel.value = prev;
-      }
-      updateUploadTargetPreview();
-    }
-
-    function getSelectedUploadProfile() {
-      var sel = document.getElementById("uploadProfileSelect");
-      if (!sel || !sel.value) return profiles[0] || null;
-      var parts = sel.value.split("::");
-      return profiles.find(function(pr) { return pr.child_id === parts[0] && pr.subject === parts[1]; }) || profiles[0] || null;
-    }
-
-    function updateUploadTargetPreview() {
-      var box = document.getElementById("uploadTargetPreview");
-      if (!box) return;
-      var pr = getSelectedUploadProfile();
-      if (!pr) { box.textContent = ""; return; }
-      box.innerHTML = 'תיקיית יעד ב-Google Drive: <strong>' + getDriveFolderPath(pr) + '</strong>';
-    }
-
-    function openSelectedUploadFolder() {
-      var pr = getSelectedUploadProfile();
-      var url = (pr && pr.drive_url) ? pr.drive_url : "https://drive.google.com/drive/my-drive";
-      window.open(url, "_blank", "noopener");
-    }
-
-    function fileToBase64(file) {
-      return new Promise(function(resolve, reject) {
-        var reader = new FileReader();
-        reader.onload = function() {
-          var res = String(reader.result || "");
-          var commaIdx = res.indexOf(",");
-          resolve(commaIdx !== -1 ? res.slice(commaIdx + 1) : res);
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function uploadFilesToDrive() {
-      var msg = document.getElementById("uploadStatusMsg");
-      var fileInput = document.getElementById("driveFileInput");
-      var pr = getSelectedUploadProfile();
-      var webAppUrl = (document.getElementById("driveWebAppUrl").value || "").trim();
-
-      if (!pr) {
-        msg.style.color = "var(--danger)";
-        msg.textContent = "לא נמצא פרופיל ילד/ה יעד.";
-        return;
-      }
-      if (!fileInput || !fileInput.files || !fileInput.files.length) {
-        msg.style.color = "var(--warn)";
-        msg.textContent = "בחרו לפחות קובץ אחד להעלאה.";
-        return;
-      }
-      if (!webAppUrl) {
-        msg.style.color = "var(--warn)";
-        msg.textContent = "כדי להעלות אוטומטית יש להזין כתובת Google Apps Script Web App. בינתיים אפשר ללחוץ על 'פתח תיקיית יעד בדרייב ↗' ולגרור את הקבצים.";
-        return;
-      }
-
-      msg.style.color = "var(--primary-dark)";
-      msg.textContent = "מעלה " + fileInput.files.length + " קבצים לתיקייה " + getDriveFolderPath(pr) + "...";
-
-      var okCount = 0;
-      for (var i = 0; i < fileInput.files.length; i++) {
-        var file = fileInput.files[i];
-        try {
-          var b64 = await fileToBase64(file);
-          var payload = {
-            rootFolder: DRIVE_ROOT_FOLDER,
-            childName: pr.child_name,
-            subjectLabel: pr.subject_label || pr.subject,
-            examTopic: pr.exam_topic || "מבחן דצמבר",
-            fileName: file.name,
-            mimeType: file.type || "application/octet-stream",
-            base64Data: b64
-          };
-          var resp = await fetch(webAppUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-          okCount++;
-        } catch (err) {
-          msg.style.color = "var(--danger)";
-          msg.textContent = "שגיאה בהעלאת " + file.name + ": " + err.message;
-          return;
-        }
-      }
-
-      fileInput.value = "";
-      msg.style.color = "var(--success)";
-      msg.textContent = "נשלחו " + okCount + " קבצים בהצלחה לתיקייה: " + getDriveFolderPath(pr);
     }
 
     function toggleParentDrawer() {
