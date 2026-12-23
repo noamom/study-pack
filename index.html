@@ -87,6 +87,7 @@
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     button.primary:hover:not(:disabled) { background: var(--primary-dark); }
     button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
     button.ghost:hover:not(:disabled) { color: var(--text); background: #f1f5f9; }
     button.small { padding: 7px 12px; font-size: 0.86rem; }
@@ -99,6 +100,18 @@
       box-shadow: var(--shadow);
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 16px;
+      background: #fff;
+      color: var(--text);
+    }
     .profile-card {
       display: block;
       width: 100%;
@@ -195,7 +208,7 @@
     .level-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     textarea {
       width: 100%;
-      min-height: 100px;
+      min-height: 90px;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px;
@@ -204,7 +217,19 @@
       resize: vertical;
       -webkit-appearance: none;
     }
-    .parent-drawer { margin-top: 24px; border: 1px dashed #94a3b8; border-radius: 12px; padding: 16px; background: #f8fafc; }
+    .parent-drawer { margin-top: 24px; border: 1px solid #cbd5e1; border-radius: var(--radius); padding: 18px; background: #ffffff; box-shadow: var(--shadow); }
+    .child-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+    }
     .hidden { display: none !important; }
     .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
     .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; }
@@ -288,153 +313,26 @@
     </section>
 
     <section id="parentDrawer" class="parent-drawer hidden">
-      <h3 style="margin-top:0;">מגירת הורה — ניהול חבילות JSON</h3>
-      <textarea id="parentJsonArea" dir="ltr" style="font-family:monospace;min-height:180px;"></textarea>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        <button type="button" class="primary small" onclick="importParentJson()">שמור חבילת JSON</button>
-        <button type="button" class="small" onclick="loadCurrentJsonToBox()">טען חבילה פעילה</button>
-        <button type="button" class="small" onclick="exportCurrentJson()">העתק JSON</button>
-        <button type="button" class="small" onclick="resetCurrentProgress()">אפס התקדמות לפרופיל הנוכחי</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;">ניהול הורים — פרופילים, פרמטרים והתאמת רמה</h3>
+          <div style="font-size:0.86rem;color:var(--muted);">הוסף ילדים, קבע גיל, כיתה, מקצוע, רמה התחלתית ומיקוד תרגול.</div>
+        </div>
+        <button type="button" class="small ghost" onclick="resetChildForm()">+ ילד חדש</button>
       </div>
-      <div id="parentMsg" style="margin-top:8px;font-size:0.88rem;"></div>
-    </section>
-  </div>
 
-  <script>
-    const memoryStore = {};
-    let storageAvailable = true;
-    try {
-      window.localStorage.setItem("__study_test__", "1");
-      window.localStorage.removeItem("__study_test__");
-    } catch (e) { storageAvailable = false; }
-
-    const safeStorage = {
-      getItem: k => {
-        if (storageAvailable) { try { return window.localStorage.getItem(k); } catch (e) {} }
-        return Object.prototype.hasOwnProperty.call(memoryStore, k) ? memoryStore[k] : null;
-      },
-      setItem: (k, v) => {
-        memoryStore[k] = v;
-        if (storageAvailable) { try { window.localStorage.setItem(k, v); } catch (e) {} }
-      },
-      removeItem: k => {
-        delete memoryStore[k];
-        if (storageAvailable) { try { window.localStorage.removeItem(k); } catch (e) {} }
-      }
-    };
-
-    const EMBEDDED_PACKS = [
-      {
-        schema_version: "1.7",
-        child_id: "shay",
-        child_name: "שי",
-        grade: "ח'",
-        subject: "science",
-        subject_label: "מדעים",
-        exam_id: "dec_2026_science_v6",
-        exam_title: "מבחן דצמבר — פרקים 1, 2 ו-3 (36 שאלות + מחולל חדש)",
-        source_basis: "עודכן מהתיקייה 'מדעים - מבחן דצמבר' ב-Google Drive — ללא חזרה על שאלות שנפתרו נכון",
-        topics: [
-          {
-            id: "atom_structure_periodic",
-            title: "פרק 1: מבנה האטום, הטבלה המחזורית, יונים ומשפחות כימיות",
-            source_tag: "סריקות פרק 1 בדרייב",
-            short_summary: "המספר האטומי (מספר הפרוטונים) קובע את זהות היסוד. מתכות מאופיינות בסריג מתכתי עם אלקטרונים חופשיים; כספית נוזלית בטמפרטורת החדר.",
-            detailed_sections: [
-              { heading: "אטומים, יונים ומסה", text: "באטום ניטרלי מספר הפרוטונים שווה למספר האלקטרונים. עודף אלקטרונים יוצר יון שלילי; חוסר יוצר יון חיובי. מסה אטומית בקירוב = פרוטונים + ניטרונים." },
-              { heading: "מתכות אלקליות, הלוגנים וגזים אצילים", text: "בטור המתכות האלקליות עוצמת התגובה עם מים עולה ככל שיורדים בטור. גזים אצילים יציבים מאוד ומשמשים בתאורה (ניאון כתום-אדמדם, ארגון סגול-כחלחל)." }
-            ],
-            worked_example: "טיטניום (4.51 גר/סמ\"ק) קל וחזק למטוס; נחושת (8.92 גר/סמ\"ק) להולכת חשמל.",
-            exam_trap: "שינוי בפרוטונים משנה יסוד; שינוי באלקטרונים יוצר יון.",
-            notebook_check: "לוודא תכונות כספית (Hg) והשוואת כלור לברום."
-          },
-          {
-            id: "compounds_molecules_reactions",
-            title: "פרק 2: תרכובות, מולקולות, בעירה ושינויים כימיים",
-            source_tag: "Screenshot 133207 + PDF 14.10",
-            short_summary: "תרכובת מורכבת מאטומים של יסודות שונים הקשורים בקשר כימי. בבעירת סיגריה מתרחשים שינויים כימיים ומספר החומרים עולה מ-600 לכ-7,000.",
-            detailed_sections: [
-              { heading: "תרכובות בסיגריות", text: "ניקוטין (ממכר), אמוניה (מגבירה ספיגת ניקוטין), בוטאן (גז דליק), טולואן, מתנול, חומצה סטארית ותחמוצת ברזל." },
-              { heading: "מגיבים ותוצרים", text: "מגיבים בתחילת התגובה ← תוצרים חדשים בסופה." }
-            ],
-            worked_example: "אתנול (C₂H₆O) וסוכרוז (C₁₂H₂₂O₁₁) חולקים C, H, O אך שונים במספר האטומים ובמבנה.",
-            exam_trap: "סיגריה אלקטרונית מחממת ומאדה נוזל ללא בעירה, אך עדיין מסוכנת.",
-            notebook_check: "טבלת תרכובות בסיגריות והתאמת מודלים לנוסחאות."
-          },
-          {
-            id: "acids_bases_ph",
-            title: "פרק 2: חומצות, בסיסים, סולם pH וסתירה",
-            source_tag: "PDF 14.11",
-            short_summary: "סולם pH (0–14): מתחת ל-7 חומצה, 7 ניטרלי, מעל 7 בסיס. תגובת סתירה מתרחשת בין חומצה לבסיס.",
-            detailed_sections: [
-              { heading: "גרף סתירה וצחצוח שיניים", text: "סביב נקודת השוויון יש קפיצה חדה ב-pH. משחת שיניים בסיסית מסייעת לנטרל חומציות לאחר משקאות חומציים." }
-            ],
-            worked_example: "הוספת בסיס הנתרן לחומצה הידרוכלורית מעלה את ה-pH עד לסתירה.",
-            exam_trap: "הקפיצה החדה בגרף אינה בהתחלה אלא סביב נקודת השוויון.",
-            notebook_check: "טבלת 10 החומרים בנייר לקמוס ונייר pH."
-          },
-          {
-            id: "mixtures_alloys_flow_composites",
-            title: "פרק 3: תערובות, מסגים, סוללות זרימה וחומרים מרוכבים",
-            source_tag: "PDF 14.14 + PDF 14.50",
-            short_summary: "תערובת שומרת על תכונות מרכיביה. סוללות זרימה מבוססות על תמיסות מלחים אחידות; חומר מרוכב הוא תערובת לא אחידה המשפרת תכונות.",
-            detailed_sections: [
-              { heading: "תמיסות וסוללות זרימה", text: "תמיסות אבץ גופרתי וברזל גופרתי הן תערובות אחידות. בהפעלה תא האבץ מוסר אלקטרונים ותא הברזל קולט; בטעינה הכיוון מתהפך." },
-              { heading: "חומרים מרוכבים", text: "למשל קסדת גבס/תחבושות או עיסת נייר ודבק — שילוב שכבות ומבנה יוצר עמידות משופרת." }
-            ],
-            worked_example: "הגדלת נפח או ריכוז התמיסה בסוללת זרימה מגדילה את כמות האנרגיה האגורה.",
-            exam_trap: "חומר מרוכב הוא תערובת לא אחידה (בניגוד למסג שהוא תערובת אחידה).",
-            notebook_check: "השוואת קסדה 1 ו-2 והתאמת נפח מכלים לגרף האנרגיה."
-          }
-        ],
-        flashcards: [
-          { topic_id: "atom_structure_periodic", front: "מה קובע את זהות היסוד הכימי?", back: "המספר האטומי — מספר הפרוטונים שבגרעין האטום." },
-          { topic_id: "atom_structure_periodic", front: "מתי אטום הופך ליון שלילי?", back: "כאשר יש בו יותר אלקטרונים מפרוטונים." },
-          { topic_id: "atom_structure_periodic", front: "מדוע כספית (Hg) מסוכנת יותר ממתכת מוצקה רגילה?", back: "כי היא נוזלית בטמפרטורת החדר, מתפשטת בקלות ועלולה לשחרר אדים רעילים." },
-          { topic_id: "compounds_molecules_reactions", front: "מה תפקיד האמוניה בסיגריה לפי האיור בדרייב?", back: "מגבירה את ספיגת הניקוטין בדם (ומשמשת גם לניקוי אסלות)." },
-          { topic_id: "compounds_molecules_reactions", front: "מהם ניקוטין ובוטאן בהקשר של סיגריה?", back: "ניקוטין הוא חומר ממכר; בוטאן הוא גז דליק המשתחרר בבעירה." },
-          { topic_id: "compounds_molecules_reactions", front: "למה עולה מספר החומרים בסיגריה מ-600 ל-7,000 בעת הבעירה?", back: "כי בעירה יוצרת שינוי כימי שבו חומרים קיימים מתפרקים ונוצרים חומרים חדשים." },
-          { topic_id: "acids_bases_ph", front: "מה קורה בגרף סתירה סביב נקודת השוויון?", back: "מתרחשת עלייה חדה ומהירה בערך ה-pH." },
-          { topic_id: "acids_bases_ph", front: "למה חשוב לצחצח שיניים אחרי שתיית משקאות חומציים?", back: "חומצה פוגעת באמייל השן; משחת שיניים בסיסית מסייעת לנטרל את הסביבה החומצית." },
-          { topic_id: "mixtures_alloys_flow_composites", front: "מהי סוללת זרימה ואיזה סוג תערובת יש במכליה?", back: "סוללה האוגרת חשמל בתמיסות של מלחים במים (תערובות אחידות), למשל אבץ גופרתי וברזל גופרתי." },
-          { topic_id: "mixtures_alloys_flow_composites", front: "מהו חומר מרוכב?", back: "תערובת לא אחידה של כמה חומרים שסידורם המכוון משפר תכונות לעומת חומרי המקור." }
-        ],
-        questions: [
-          // רמה 1 — בסיס (12 שאלות)
-          { id: "q_l1_1", level: 1, type: "mcq", topic_id: "atom_structure_periodic", prompt: "מהו המספר האטומי של יסוד שיש לו 101 פרוטונים, 157 ניטרונים ו-101 אלקטרונים?", options: ["101", "157", "258", "202"], answer_index: 0, explanation: "המספר האטומי שווה למספר הפרוטונים (101)." },
-          { id: "q_l1_2", level: 1, type: "mcq", topic_id: "atom_structure_periodic", prompt: "איזו מתכת נמצאת במצב צבירה נוזלי בטמפרטורת החדר?", options: ["כספית (Hg)", "נחושת (Cu)", "טיטניום (Ti)", "אלומיניום (Al)"], answer_index: 0, explanation: "כספית היא המתכת היוצאת דופן שנוזלית בטמפרטורת החדר." },
-          { id: "q_l1_3", level: 1, type: "mcq", topic_id: "atom_structure_periodic", prompt: "מהו החלקיק הטעון במטען חיובי בגרעין האטום?", options: ["פרוטון", "אלקטרון", "ניטרון", "יון שלילי"], answer_index: 0, explanation: "פרוטון נושא מטען חיובי." },
-          { id: "q_l1_4", level: 1, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "מהו השימוש של אמוניה בסיגריה לפי החומר שבדרייב?", options: ["מגבירה ספיגת ניקוטין בדם", "מונעת בעירה", "הופכת את הניקוטין למים", "מפחיתה pH ל-0"], answer_index: 0, explanation: "אמוניה מגבירה את ספיגת הניקוטין." },
-          { id: "q_l1_5", level: 1, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "איזו מולקולה מורכבת מאטום חנקן אחד ומשלושה אטומי מימן?", options: ["אמוניה (NH₃)", "מים (H₂O)", "אתנול (C₂H₆O)", "פחמן דו-חמצני (CO₂)"], answer_index: 0, explanation: "הנוסחה הכימית של אמוניה היא NH₃." },
-          { id: "q_l1_6", level: 1, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "איזה חומר בסיגריה ידוע כגז דליק?", options: ["בוטאן", "ניקוטין", "אמוניה", "מלח שולחן"], answer_index: 0, explanation: "בוטאן הוא גז דליק." },
-          { id: "q_l1_7", level: 1, type: "mcq", topic_id: "acids_bases_ph", prompt: "מהו ערך pH של תמיסה ניטרלית?", options: ["7", "1", "14", "3"], answer_index: 0, explanation: "ערך pH = 7 הוא ניטרלי." },
-          { id: "q_l1_8", level: 1, type: "mcq", topic_id: "acids_bases_ph", prompt: "חומר שנמדד לו ערך pH = 2 הוא:", options: ["חומצה חזקה", "בסיס חזק", "ניטרלי", "תערובת לא אחידה"], answer_index: 0, explanation: "ערכים מתחת ל-7 (ובפרט 0–3) הם חומצות חזקות." },
-          { id: "q_l1_9", level: 1, type: "mcq", topic_id: "acids_bases_ph", prompt: "חומר שנמדד לו ערך pH = 13 הוא:", options: ["בסיס חזק", "חומצה חזקה", "מים מזוקקים", "גז אציל"], answer_index: 0, explanation: "ערכים גבוהים מעל 7 מאפיינים בסיסים." },
-          { id: "q_l1_10", level: 1, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "איזו מהתערובות הבאות היא תערובת אחידה?", options: ["מים ומלח (לאחר בחישה)", "מים ושמן", "מים וחול", "שייק פירות"], answer_index: 0, explanation: "מלח מתמוסס במים ויוצר תמיסה אחידה." },
-          { id: "q_l1_11", level: 1, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "האם תמיסות המלחים במכלי סוללת הזרימה הן תערובות אחידות?", options: ["כן, תמיסה היא תערובת אחידה", "לא, תמיסה היא תמיד חומר טהור", "לא, הן תמיד בשכבות נפרדות", "רק בטמפרטורת הקיפאון"], answer_index: 0, explanation: "מלחים מומסים במים יוצרים תערובת אחידה." },
-          { id: "q_l1_12", level: 1, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מהו מסג?", options: ["תערובת אחידה של מתכות (או מתכת ואל-מתכת)", "תרכובת של מים וחמצן", "גז אציל טהור", "חומצה מרוכזת"], answer_index: 0, explanation: "מסג הוא תערובת אחידה מתכתית." },
-
-          // רמה 2 — יישום והבנה (12 שאלות)
-          { id: "q_l2_1", level: 2, type: "mcq", topic_id: "atom_structure_periodic", prompt: "לאטום ארסן (As) יש 33 פרוטונים ו-36 אלקטרונים. מהו מטענו?", options: ["יון שלילי (3-)", "יון חיובי (3+)", "ניטרלי (0)", "יון שלילי (1-)"], answer_index: 0, explanation: "יש 3 אלקטרונים עודפים ולכן המטען 3-." },
-          { id: "q_l2_2", level: 2, type: "mcq", topic_id: "atom_structure_periodic", prompt: "לאיזה ייעוד מתאים יותר טיטניום (צפיפות 4.51) לעומת נחושת (צפיפות 8.92)?", options: ["למבנה קל וחזק של מטוס נוסעים", "להולכת חשמל עדינה בלבד", "ליצירת גז אציל לתאורה", "לניקוי אסלות"], answer_index: 0, explanation: "טיטניום קל וחזק יותר מנחושת." },
-          { id: "q_l2_3", level: 2, type: "mcq", topic_id: "atom_structure_periodic", prompt: "אטום בעל 12 פרוטונים ו-10 אלקטרונים הוא:", options: ["יון חיובי (2+)", "יון שלילי (2-)", "אטום ניטרלי", "גז אציל"], answer_index: 0, explanation: "חסרים 2 אלקטרונים ביחס לפרוטונים, ולכן המטען 2+." },
-          { id: "q_l2_4", level: 2, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "מדוע אתנול וסוכרוז אינם אותו חומר אף ששתיהן תרכובות של C, H ו-O?", options: ["כי מספר האטומים והמבנה המולקולרי שונים", "כי אחד מהם הוא מתכת", "כי אין בהם חמצן", "כי הם לא קשורים בקשר כימי"], answer_index: 0, explanation: "מבנה ומספר אטומים שונים קובעים תכונות שונות." },
-          { id: "q_l2_5", level: 2, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "למה מספר החומרים בסיגריה עולה מ-600 ל-7,000 בזמן העישון?", options: ["כי בעירה היא שינוי כימי שבו חומרים מתפרקים ונוצרים תוצרים חדשים", "כי הפילטר מוסיף חומרים", "כי המים מתאדים", "כי האטומים הופכים לפרוטונים"], answer_index: 0, explanation: "בתגובת בעירה נוצרות תרכובות חדשות רבות." },
-          { id: "q_l2_6", level: 2, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "מהו ההבדל בין מגיב לתוצר בתגובה כימית?", options: ["מגיבים הם חומרי ההתחלה; תוצרים הם החומרים שנוצרים בסוף", "אין הבדל", "מגיבים הם תמיד גזים", "תוצרים לא משתנים"], answer_index: 0, explanation: "מגיבים נצרכים ותוצרים נוצרים." },
-          { id: "q_l2_7", level: 2, type: "mcq", topic_id: "acids_bases_ph", prompt: "בגרף סתירה של הוספת בסיס לחומצה, מדוע יש קפיצה חדה סביב נקודת השוויון?", options: ["כי החומצה כמעט נוטרלה וכל תוספת משנה את ה-pH בחדות", "כי המים מתאדים בבת אחת", "כי הבסיס הופך לחומצה חזקה", "כי הסולם מתהפך"], answer_index: 0, explanation: "בנקודת השוויון השינוי בריכוז היונים חד." },
-          { id: "q_l2_8", level: 2, type: "mcq", topic_id: "acids_bases_ph", prompt: "איזה נייר לקמוס ישנה את צבעו כשנטבול אותו במיץ לימון?", options: ["לקמוס כחול יהפוך לאדום", "לקמוס אדום יהפוך לכחול", "שניהם לא ישתנו", "שניהם יהפכו לשקופים"], answer_index: 0, explanation: "מיץ לימון חומצי והופך לקמוס כחול לאדום." },
-          { id: "q_l2_9", level: 2, type: "mcq", topic_id: "acids_bases_ph", prompt: "איזו משחה/תמיסה תסייע לנטרל חומציות בפה לאחר משקה חומצי?", options: ["חומר בסיסי עדין (כמו משחת שיניים מתאימה)", "מיץ לימון", "חומץ מדולל", "תמיסת pH = 2"], answer_index: 0, explanation: "בסיס מנטרל חומצה בתגובת סתירה." },
-          { id: "q_l2_10", level: 2, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מה קורה לסוללת זרימה כשמגדילים את נפח או ריכוז תמיסות המלח?", options: ["עולה כמות האנרגיה החשמלית שניתן לאגור", "היא מפסיקה להוליך חשמל", "היא הופכת לתערובת לא אחידה", "ה-pH יורד ל-0"], answer_index: 0, explanation: "יותר חומר פעיל מאפשר אגירת אנרגיה רבה יותר." },
-          { id: "q_l2_11", level: 2, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "איזו שיטה מתאימה להפרדת תערובת לא אחידה של מים וחול?", options: ["סינון או שיקוע", "סתירה ב-pH", "הוספת ניקוטין", "חימום ל-1,000 מעלות ללא אוויר"], answer_index: 0, explanation: "חול אינו מסיס ולכן אפשר להפרידו בסינון." },
-          { id: "q_l2_12", level: 2, type: "open", topic_id: "mixtures_alloys_flow_composites", prompt: "הסבר בקצרה מה מתהפך בין פריקה (הפעלת נורה) לבין טעינה בסוללת זרימה.", model_answer: "בפריקה תא האבץ מוסר אלקטרונים ותא הברזל קולט; בטעינה הכיוון מתהפך — האבץ שוקע כמתכת והברזל חוזר לתמיסה." },
-
-          // רמה 3 — אתגר והעמקה (12 שאלות)
-          { id: "q_l3_1", level: 3, type: "mcq", topic_id: "atom_structure_periodic", prompt: "מדוע עוצמת התגובה של מתכות אלקליות עם מים עולה ככל שיורדים בטור?", options: ["האלקטרון החיצוני רחוק יותר מהגרעין וקשור חלש יותר ולכן קל יותר למים לחטוף אותו", "כי מספר הפרוטונים קטן יותר", "כי הן הופכות לגז אציל", "כי הצפיפות מתאפסת"], answer_index: 0, explanation: "מרחק גדול יותר מחליש את המשיכה לאלקטרון החיצוני." },
-          { id: "q_l3_2", level: 3, type: "mcq", topic_id: "atom_structure_periodic", prompt: "שני מכלים זהים מכילים מספר שווה של אטומי גז — הליום (He) וקסנון (Xe). באיזה מכל המסה גדולה יותר?", options: ["במכל הקסנון (Xe), כי מסת כל אטום שלו גדולה הרבה יותר", "במכל ההליום (He)", "המסה זהה בדיוק", "אי אפשר לדעת בלי pH"], answer_index: 0, explanation: "לכל אטום קסנון מספר מסה גבוה בהרבה." },
-          { id: "q_l3_3", level: 3, type: "mcq", topic_id: "atom_structure_periodic", prompt: "אם נוסיף פרוטון אחד לגרעין של אטום כלשהו, מה יקרה?", options: ["נקבל יסוד חדש בטבלה המחזורית", "נקבל רק יון של אותו יסוד", "המסה תקטן", "הוא יהפוך לתערובת"], answer_index: 0, explanation: "מספר הפרוטונים קובע את זהות היסוד." },
-          { id: "q_l3_4", level: 3, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "בניסוח תגובה כימית של בעירת ניקוטין, מה מייצגים הציאניד-מימן ופחמן חד-חמצני?", options: ["תוצרים (חומרים חדשים שנוצרו)", "מגיבים (חומרים שהיו בהתחלה)", "מסגים", "יסודות אצילים"], answer_index: 0, explanation: "הם מופיעים בסוף התהליך ונוצרו מפירוק המגיבים." },
-          { id: "q_l3_5", level: 3, type: "mcq", topic_id: "acids_bases_ph", prompt: "תלמיד הוסיף עוד ועוד בסיס לתמיסה שכבר נמצאת ב-pH = 12 (חלק ג' בגרף). מה יקרה ל-pH?", options: ["הוא יישאר גבוה ויעלה בהדרגה איטית מאוד", "הוא יצנח מיד ל-2", "הוא יעלה בקפיצה חדה של 10 יחידות", "הוא יירד ל-7"], answer_index: 0, explanation: "כשיש כבר עודף בסיס, התוספת משנה את ה-pH לאט מאוד." },
-          { id: "q_l3_6", level: 3, type: "mcq", topic_id: "acids_bases_ph", prompt: "איזה ניסוי יוכיח שהתרחשה תגובת סתירה ולא רק מיהול במים?", options: ["התקרבות ה-pH ל-7 תוך שחרור חום/תגובה בין חומצה לבסיס", "שינוי צבע הכוס", "הוספת חול", "הקפאה"], answer_index: 0, explanation: "סתירה משנה את החומציות/בסיסיות דרך תגובה כימית." },
-          { id: "q_l3_7", level: 3, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מה ההבדל המבני העיקרי בין מסג (פרק 3) לחומר מרוכב (פרק 3)?", options: ["מסג הוא תערובת אחידה; חומר מרוכב הוא תערובת לא אחידה בעלת שכבות/מבנה מכוון", "שניהם תמיד יסודות טהורים", "מסג הוא תמיד נוזל וחומר מרוכב תמיד גז", "אין הבדל ביניהם"], answer_index: 0, explanation: "מסג אחיד; חומר מרוכב לא אחיד ומבוסס על שילוב מבני." },
-          { id: "q_l3_8", level: 3, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "איזה מהחפצים הבאים הוא דוגמה לחומר מרוכב?", options: ["קסדה העשויה משכבות של רצועות נייר עיתון ודבק", "מלח שולחן מומס במים", "נחושת טהורה", "חמצן באוויר"], answer_index: 0, explanation: "שילוב של שכבות נייר ודבק יוצר תערובת לא אחידה חזקה יותר." },
-          { id: "q_l3_9", level: 3, type: "mcq", topic_id:
+      <div class="form-grid">
+        <div class="field">
+          <label for="pfName">שם הילד/ה</label>
+          <input id="pfName" type="text" placeholder="למשל: שי / נועה" />
+        </div>
+        <div class="field">
+          <label for="pfAge">גיל</label>
+          <input id="pfAge" type="number" min="6" max="19" value="13" />
+        </div>
+        <div class="field">
+          <label for="pfGrade">כיתה</label>
+          <select id="pfGrade" onchange="syncSuggestedLevelHint()">
+            <option value="ו'">ו'</option>
+            <option value="ז'">ז'</option>
+            <option value="ח'" selected>ח'</option
