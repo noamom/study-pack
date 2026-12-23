@@ -86,6 +86,7 @@
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     button.primary:hover:not(:disabled) { background: var(--primary-dark); }
+    button.accent { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.ghost { background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
     button.ghost:hover:not(:disabled) { color: var(--text); background: #f1f5f9; }
     button.small { padding: 7px 12px; font-size: 0.86rem; }
@@ -135,7 +136,9 @@
       margin-bottom: 8px;
     }
     .badge.source { background: var(--accent-soft); color: var(--accent); }
-    .badge.lvl { background: #fef3c7; color: #92400e; margin-right: 6px; }
+    .badge.lvl { background: #fef3c7; color: #92400e; margin-left: 6px; }
+    .badge.gen { background: #ede9fe; color: #5b21b6; margin-left: 6px; }
+    .badge.done { background: var(--success-soft); color: var(--success); }
     .topic-header { border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px; }
     .topic-header h3 { margin: 0; font-size: 1.18rem; }
     .section-block { margin-bottom: 14px; }
@@ -219,6 +222,16 @@
       align-items: center;
       gap: 10px;
     }
+    .quiz-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -264,7 +277,7 @@
       <div class="tabs">
         <button type="button" class="tab-btn active" data-tab="summaries" onclick="switchTab('summaries')">סיכומים מפורטים</button>
         <button type="button" class="tab-btn" data-tab="flashcards" onclick="switchTab('flashcards')">כרטיסיות</button>
-        <button type="button" class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">תרגול מדורג (3 רמות)</button>
+        <button type="button" class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">תרגול מדורג (36+ שאלות)</button>
         <button type="button" class="tab-btn" data-tab="overview" onclick="switchTab('overview')">סיכום וחזרה</button>
       </div>
 
@@ -312,15 +325,15 @@
 
     const EMBEDDED_PACKS = [
       {
-        schema_version: "1.5",
+        schema_version: "1.7",
         child_id: "shay",
         child_name: "שי",
         grade: "ח'",
         subject: "science",
         subject_label: "מדעים",
-        exam_id: "dec_2026_science_v4",
-        exam_title: "מבחן דצמבר — פרקים 1, 2 ו-3 (מעודכן מהדרייב + 3 רמות)",
-        source_basis: "עודכן מהתיקייה 'מדעים - מבחן דצמבר' ב-Google Drive (כולל סריקות 23.12.2026)",
+        exam_id: "dec_2026_science_v6",
+        exam_title: "מבחן דצמבר — פרקים 1, 2 ו-3 (36 שאלות + מחולל חדש)",
+        source_basis: "עודכן מהתיקייה 'מדעים - מבחן דצמבר' ב-Google Drive — ללא חזרה על שאלות שנפתרו נכון",
         topics: [
           {
             id: "atom_structure_periodic",
@@ -328,8 +341,8 @@
             source_tag: "סריקות פרק 1 בדרייב",
             short_summary: "המספר האטומי (מספר הפרוטונים) קובע את זהות היסוד. מתכות מאופיינות בסריג מתכתי עם אלקטרונים חופשיים; כספית נוזלית בטמפרטורת החדר.",
             detailed_sections: [
-              { heading: "אטומים, יונים ומסה", text: "באטום ניטרלי מספר הפרוטונים שווה למספר האלקטרונים. עודף אלקטרונים יוצר יון שלילי; חוסר יוצר יון חיובי." },
-              { heading: "מתכות אלקליות, הלוגנים וגזים אצילים", text: "בטור המתכות האלקליות עוצמת התגובה עם מים עולה ככל שיורדים בטור. גזים אצילים יציבים מאוד ומשמשים בתאורה." }
+              { heading: "אטומים, יונים ומסה", text: "באטום ניטרלי מספר הפרוטונים שווה למספר האלקטרונים. עודף אלקטרונים יוצר יון שלילי; חוסר יוצר יון חיובי. מסה אטומית בקירוב = פרוטונים + ניטרונים." },
+              { heading: "מתכות אלקליות, הלוגנים וגזים אצילים", text: "בטור המתכות האלקליות עוצמת התגובה עם מים עולה ככל שיורדים בטור. גזים אצילים יציבים מאוד ומשמשים בתאורה (ניאון כתום-אדמדם, ארגון סגול-כחלחל)." }
             ],
             worked_example: "טיטניום (4.51 גר/סמ\"ק) קל וחזק למטוס; נחושת (8.92 גר/סמ\"ק) להולכת חשמל.",
             exam_trap: "שינוי בפרוטונים משנה יסוד; שינוי באלקטרונים יוצר יון.",
@@ -342,7 +355,7 @@
             short_summary: "תרכובת מורכבת מאטומים של יסודות שונים הקשורים בקשר כימי. בבעירת סיגריה מתרחשים שינויים כימיים ומספר החומרים עולה מ-600 לכ-7,000.",
             detailed_sections: [
               { heading: "תרכובות בסיגריות", text: "ניקוטין (ממכר), אמוניה (מגבירה ספיגת ניקוטין), בוטאן (גז דליק), טולואן, מתנול, חומצה סטארית ותחמוצת ברזל." },
-              { heading: "מגיבים ותוצרים", text: "מגיבים בתחילת התגובה → תוצרים חדשים בסופה." }
+              { heading: "מגיבים ותוצרים", text: "מגיבים בתחילת התגובה ← תוצרים חדשים בסופה." }
             ],
             worked_example: "אתנול (C₂H₆O) וסוכרוז (C₁₂H₂₂O₁₁) חולקים C, H, O אך שונים במספר האטומים ובמבנה.",
             exam_trap: "סיגריה אלקטרונית מחממת ומאדה נוזל ללא בעירה, אך עדיין מסוכנת.",
@@ -375,405 +388,53 @@
           }
         ],
         flashcards: [
+          { topic_id: "atom_structure_periodic", front: "מה קובע את זהות היסוד הכימי?", back: "המספר האטומי — מספר הפרוטונים שבגרעין האטום." },
+          { topic_id: "atom_structure_periodic", front: "מתי אטום הופך ליון שלילי?", back: "כאשר יש בו יותר אלקטרונים מפרוטונים." },
+          { topic_id: "atom_structure_periodic", front: "מדוע כספית (Hg) מסוכנת יותר ממתכת מוצקה רגילה?", back: "כי היא נוזלית בטמפרטורת החדר, מתפשטת בקלות ועלולה לשחרר אדים רעילים." },
           { topic_id: "compounds_molecules_reactions", front: "מה תפקיד האמוניה בסיגריה לפי האיור בדרייב?", back: "מגבירה את ספיגת הניקוטין בדם (ומשמשת גם לניקוי אסלות)." },
           { topic_id: "compounds_molecules_reactions", front: "מהם ניקוטין ובוטאן בהקשר של סיגריה?", back: "ניקוטין הוא חומר ממכר; בוטאן הוא גז דליק המשתחרר בבעירה." },
+          { topic_id: "compounds_molecules_reactions", front: "למה עולה מספר החומרים בסיגריה מ-600 ל-7,000 בעת הבעירה?", back: "כי בעירה יוצרת שינוי כימי שבו חומרים קיימים מתפרקים ונוצרים חומרים חדשים." },
           { topic_id: "acids_bases_ph", front: "מה קורה בגרף סתירה סביב נקודת השוויון?", back: "מתרחשת עלייה חדה ומהירה בערך ה-pH." },
+          { topic_id: "acids_bases_ph", front: "למה חשוב לצחצח שיניים אחרי שתיית משקאות חומציים?", back: "חומצה פוגעת באמייל השן; משחת שיניים בסיסית מסייעת לנטרל את הסביבה החומצית." },
           { topic_id: "mixtures_alloys_flow_composites", front: "מהי סוללת זרימה ואיזה סוג תערובת יש במכליה?", back: "סוללה האוגרת חשמל בתמיסות של מלחים במים (תערובות אחידות), למשל אבץ גופרתי וברזל גופרתי." },
-          { topic_id: "mixtures_alloys_flow_composites", front: "מהו ההבדל בין תא האבץ לתא הברזל בזמן פריקה (הפעלת נורה)?", back: "תא האבץ מוסר אלקטרונים ותא הברזל קולט אלקטרונים; בטעינה הכיוון מתהפך." },
           { topic_id: "mixtures_alloys_flow_composites", front: "מהו חומר מרוכב?", back: "תערובת לא אחידה של כמה חומרים שסידורם המכוון משפר תכונות לעומת חומרי המקור." }
         ],
         questions: [
-          // רמה 1 — בסיס
-          { id: "q_l1_1", level: 1, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "מהו השימוש של אמוניה בסיגריה לפי החומר שבדרייב?", options: ["מגבירה ספיגת ניקוטין בדם", "מונעת בעירה", "הופכת את הניקוטין למים", "מפחיתה pH ל-0"], answer_index: 0, explanation: "אמוניה מגבירה את ספיגת הניקוטין." },
-          { id: "q_l1_2", level: 1, type: "mcq", topic_id: "acids_bases_ph", prompt: "מהו ערך pH של תמיסה ניטרלית?", options: ["7", "1", "14", "3"], answer_index: 0, explanation: "ערך pH = 7 הוא ניטרלי." },
-          { id: "q_l1_3", level: 1, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "האם תמיסות המלחים במכלי סוללת הזרימה הן תערובות אחידות?", options: ["כן, תמיסה היא תערובת אחידה", "לא, תמיסה היא תמיד חומר טהור", "לא, הן תמיד בשכבות נפרדות", "רק בטמפרטורת הקיפאון"], answer_index: 0, explanation: "מלחים מומסים במים יוצרים תערובת אחידה." },
-          { id: "q_l1_4", level: 1, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מהו חומר מרוכב?", options: ["תערובת לא אחידה לשיפור תכונות", "יסוד מתכתי טהור", "גז אציל בלבד", "חומצה חזקה"], answer_index: 0, explanation: "חומר מרוכב משלב מרכיבים בסידור מכוון לשיפור תכונות." },
+          // רמה 1 — בסיס (12 שאלות)
+          { id: "q_l1_1", level: 1, type: "mcq", topic_id: "atom_structure_periodic", prompt: "מהו המספר האטומי של יסוד שיש לו 101 פרוטונים, 157 ניטרונים ו-101 אלקטרונים?", options: ["101", "157", "258", "202"], answer_index: 0, explanation: "המספר האטומי שווה למספר הפרוטונים (101)." },
+          { id: "q_l1_2", level: 1, type: "mcq", topic_id: "atom_structure_periodic", prompt: "איזו מתכת נמצאת במצב צבירה נוזלי בטמפרטורת החדר?", options: ["כספית (Hg)", "נחושת (Cu)", "טיטניום (Ti)", "אלומיניום (Al)"], answer_index: 0, explanation: "כספית היא המתכת היוצאת דופן שנוזלית בטמפרטורת החדר." },
+          { id: "q_l1_3", level: 1, type: "mcq", topic_id: "atom_structure_periodic", prompt: "מהו החלקיק הטעון במטען חיובי בגרעין האטום?", options: ["פרוטון", "אלקטרון", "ניטרון", "יון שלילי"], answer_index: 0, explanation: "פרוטון נושא מטען חיובי." },
+          { id: "q_l1_4", level: 1, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "מהו השימוש של אמוניה בסיגריה לפי החומר שבדרייב?", options: ["מגבירה ספיגת ניקוטין בדם", "מונעת בעירה", "הופכת את הניקוטין למים", "מפחיתה pH ל-0"], answer_index: 0, explanation: "אמוניה מגבירה את ספיגת הניקוטין." },
+          { id: "q_l1_5", level: 1, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "איזו מולקולה מורכבת מאטום חנקן אחד ומשלושה אטומי מימן?", options: ["אמוניה (NH₃)", "מים (H₂O)", "אתנול (C₂H₆O)", "פחמן דו-חמצני (CO₂)"], answer_index: 0, explanation: "הנוסחה הכימית של אמוניה היא NH₃." },
+          { id: "q_l1_6", level: 1, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "איזה חומר בסיגריה ידוע כגז דליק?", options: ["בוטאן", "ניקוטין", "אמוניה", "מלח שולחן"], answer_index: 0, explanation: "בוטאן הוא גז דליק." },
+          { id: "q_l1_7", level: 1, type: "mcq", topic_id: "acids_bases_ph", prompt: "מהו ערך pH של תמיסה ניטרלית?", options: ["7", "1", "14", "3"], answer_index: 0, explanation: "ערך pH = 7 הוא ניטרלי." },
+          { id: "q_l1_8", level: 1, type: "mcq", topic_id: "acids_bases_ph", prompt: "חומר שנמדד לו ערך pH = 2 הוא:", options: ["חומצה חזקה", "בסיס חזק", "ניטרלי", "תערובת לא אחידה"], answer_index: 0, explanation: "ערכים מתחת ל-7 (ובפרט 0–3) הם חומצות חזקות." },
+          { id: "q_l1_9", level: 1, type: "mcq", topic_id: "acids_bases_ph", prompt: "חומר שנמדד לו ערך pH = 13 הוא:", options: ["בסיס חזק", "חומצה חזקה", "מים מזוקקים", "גז אציל"], answer_index: 0, explanation: "ערכים גבוהים מעל 7 מאפיינים בסיסים." },
+          { id: "q_l1_10", level: 1, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "איזו מהתערובות הבאות היא תערובת אחידה?", options: ["מים ומלח (לאחר בחישה)", "מים ושמן", "מים וחול", "שייק פירות"], answer_index: 0, explanation: "מלח מתמוסס במים ויוצר תמיסה אחידה." },
+          { id: "q_l1_11", level: 1, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "האם תמיסות המלחים במכלי סוללת הזרימה הן תערובות אחידות?", options: ["כן, תמיסה היא תערובת אחידה", "לא, תמיסה היא תמיד חומר טהור", "לא, הן תמיד בשכבות נפרדות", "רק בטמפרטורת הקיפאון"], answer_index: 0, explanation: "מלחים מומסים במים יוצרים תערובת אחידה." },
+          { id: "q_l1_12", level: 1, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מהו מסג?", options: ["תערובת אחידה של מתכות (או מתכת ואל-מתכת)", "תרכובת של מים וחמצן", "גז אציל טהור", "חומצה מרוכזת"], answer_index: 0, explanation: "מסג הוא תערובת אחידה מתכתית." },
 
-          // רמה 2 — יישום והבנה (נפתחת לאחר מענה נכון על רמה 1)
-          { id: "q_l2_1", level: 2, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "מדוע אתנול וסוכרוז אינם אותו חומר אף ששתיהן תרכובות של C, H ו-O?", options: ["כי מספר האטומים והמבנה המולקולרי שונים", "כי אחד מהם הוא מתכת", "כי אין בהם חמצן", "כי הם לא קשורים בקשר כימי"], answer_index: 0, explanation: "מבנה ומספר אטומים שונים קובעים תכונות שונות." },
-          { id: "q_l2_2", level: 2, type: "mcq", topic_id: "acids_bases_ph", prompt: "בגרף סתירה של הוספת בסיס לחומצה, מדוע יש קפיצה חדה סביב נקודת השוויון?", options: ["כי החומצה כמעט נוטרלה וכל תוספת משנה את ה-pH בחדות", "כי המים מתאדים בבת אחת", "כי הבסיס הופך לחומצה חזקה", "כי הסולם מתהפך"], answer_index: 0, explanation: "בנקודת השוויון השינוי בריכוז היונים חד." },
-          { id: "q_l2_3", level: 2, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מה קורה לסוללת זרימה כשמגדילים את נפח או ריכוז תמיסות המלח?", options: ["עולה כמות האנרגיה החשמלית שניתן לאגור", "היא מפסיקה להוליך חשמל", "היא הופכת לתערובת לא אחידה", "ה-pH יורד ל-0"], answer_index: 0, explanation: "יותר חומר פעיל מאפשר אגירת אנרגיה רבה יותר." },
-          { id: "q_l2_4", level: 2, type: "open", topic_id: "mixtures_alloys_flow_composites", prompt: "הסבר בקצרה מה מתהפך בין פריקה (הפעלת נורה) לבין טעינה בסוללת זרימה.", model_answer: "בפריקה תא האבץ מוסר אלקטרונים ותא הברזל קולט; בטעינה הכיוון מתהפך — האבץ שוקע כמתכת והברזל חוזר לתמיסה." },
+          // רמה 2 — יישום והבנה (12 שאלות)
+          { id: "q_l2_1", level: 2, type: "mcq", topic_id: "atom_structure_periodic", prompt: "לאטום ארסן (As) יש 33 פרוטונים ו-36 אלקטרונים. מהו מטענו?", options: ["יון שלילי (3-)", "יון חיובי (3+)", "ניטרלי (0)", "יון שלילי (1-)"], answer_index: 0, explanation: "יש 3 אלקטרונים עודפים ולכן המטען 3-." },
+          { id: "q_l2_2", level: 2, type: "mcq", topic_id: "atom_structure_periodic", prompt: "לאיזה ייעוד מתאים יותר טיטניום (צפיפות 4.51) לעומת נחושת (צפיפות 8.92)?", options: ["למבנה קל וחזק של מטוס נוסעים", "להולכת חשמל עדינה בלבד", "ליצירת גז אציל לתאורה", "לניקוי אסלות"], answer_index: 0, explanation: "טיטניום קל וחזק יותר מנחושת." },
+          { id: "q_l2_3", level: 2, type: "mcq", topic_id: "atom_structure_periodic", prompt: "אטום בעל 12 פרוטונים ו-10 אלקטרונים הוא:", options: ["יון חיובי (2+)", "יון שלילי (2-)", "אטום ניטרלי", "גז אציל"], answer_index: 0, explanation: "חסרים 2 אלקטרונים ביחס לפרוטונים, ולכן המטען 2+." },
+          { id: "q_l2_4", level: 2, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "מדוע אתנול וסוכרוז אינם אותו חומר אף ששתיהן תרכובות של C, H ו-O?", options: ["כי מספר האטומים והמבנה המולקולרי שונים", "כי אחד מהם הוא מתכת", "כי אין בהם חמצן", "כי הם לא קשורים בקשר כימי"], answer_index: 0, explanation: "מבנה ומספר אטומים שונים קובעים תכונות שונות." },
+          { id: "q_l2_5", level: 2, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "למה מספר החומרים בסיגריה עולה מ-600 ל-7,000 בזמן העישון?", options: ["כי בעירה היא שינוי כימי שבו חומרים מתפרקים ונוצרים תוצרים חדשים", "כי הפילטר מוסיף חומרים", "כי המים מתאדים", "כי האטומים הופכים לפרוטונים"], answer_index: 0, explanation: "בתגובת בעירה נוצרות תרכובות חדשות רבות." },
+          { id: "q_l2_6", level: 2, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "מהו ההבדל בין מגיב לתוצר בתגובה כימית?", options: ["מגיבים הם חומרי ההתחלה; תוצרים הם החומרים שנוצרים בסוף", "אין הבדל", "מגיבים הם תמיד גזים", "תוצרים לא משתנים"], answer_index: 0, explanation: "מגיבים נצרכים ותוצרים נוצרים." },
+          { id: "q_l2_7", level: 2, type: "mcq", topic_id: "acids_bases_ph", prompt: "בגרף סתירה של הוספת בסיס לחומצה, מדוע יש קפיצה חדה סביב נקודת השוויון?", options: ["כי החומצה כמעט נוטרלה וכל תוספת משנה את ה-pH בחדות", "כי המים מתאדים בבת אחת", "כי הבסיס הופך לחומצה חזקה", "כי הסולם מתהפך"], answer_index: 0, explanation: "בנקודת השוויון השינוי בריכוז היונים חד." },
+          { id: "q_l2_8", level: 2, type: "mcq", topic_id: "acids_bases_ph", prompt: "איזה נייר לקמוס ישנה את צבעו כשנטבול אותו במיץ לימון?", options: ["לקמוס כחול יהפוך לאדום", "לקמוס אדום יהפוך לכחול", "שניהם לא ישתנו", "שניהם יהפכו לשקופים"], answer_index: 0, explanation: "מיץ לימון חומצי והופך לקמוס כחול לאדום." },
+          { id: "q_l2_9", level: 2, type: "mcq", topic_id: "acids_bases_ph", prompt: "איזו משחה/תמיסה תסייע לנטרל חומציות בפה לאחר משקה חומצי?", options: ["חומר בסיסי עדין (כמו משחת שיניים מתאימה)", "מיץ לימון", "חומץ מדולל", "תמיסת pH = 2"], answer_index: 0, explanation: "בסיס מנטרל חומצה בתגובת סתירה." },
+          { id: "q_l2_10", level: 2, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מה קורה לסוללת זרימה כשמגדילים את נפח או ריכוז תמיסות המלח?", options: ["עולה כמות האנרגיה החשמלית שניתן לאגור", "היא מפסיקה להוליך חשמל", "היא הופכת לתערובת לא אחידה", "ה-pH יורד ל-0"], answer_index: 0, explanation: "יותר חומר פעיל מאפשר אגירת אנרגיה רבה יותר." },
+          { id: "q_l2_11", level: 2, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "איזו שיטה מתאימה להפרדת תערובת לא אחידה של מים וחול?", options: ["סינון או שיקוע", "סתירה ב-pH", "הוספת ניקוטין", "חימום ל-1,000 מעלות ללא אוויר"], answer_index: 0, explanation: "חול אינו מסיס ולכן אפשר להפרידו בסינון." },
+          { id: "q_l2_12", level: 2, type: "open", topic_id: "mixtures_alloys_flow_composites", prompt: "הסבר בקצרה מה מתהפך בין פריקה (הפעלת נורה) לבין טעינה בסוללת זרימה.", model_answer: "בפריקה תא האבץ מוסר אלקטרונים ותא הברזל קולט; בטעינה הכיוון מתהפך — האבץ שוקע כמתכת והברזל חוזר לתמיסה." },
 
-          // רמה 3 — אתגר והעמקה (נפתחת לאחר מענה נכון על רמה 2)
-          { id: "q_l3_1", level: 3, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מה ההבדל המבני העיקרי בין מסג (פרק 3) לחומר מרוכב (פרק 3)?", options: ["מסג הוא תערובת אחידה; חומר מרוכב הוא תערובת לא אחידה בעלת שכבות/מבנה מכוון", "שניהם תמיד יסודות טהורים", "מסג הוא תמיד נוזל וחומר מרוכב תמיד גז", "אין הבדל ביניהם"], answer_index: 0, explanation: "מסג אחיד; חומר מרוכב לא אחיד ומבוסס על שילוב מבני." },
-          { id: "q_l3_2", level: 3, type: "mcq", topic_id: "atom_structure_periodic", prompt: "מדוע עוצמת התגובה של מתכות אלקליות עם מים עולה ככל שיורדים בטור?", options: ["האלקטרון החיצוני רחוק יותר מהגרעין וקשור חלש יותר ולכן קל יותר למים לחטוף אותו", "כי מספר הפרוטונים קטן יותר", "כי הן הופכות לגז אציל", "כי הצפיפות מתאפסת"], answer_index: 0, explanation: "מרחק גדול יותר מהגרעין מחליש את המשיכה לאלקטרון החיצוני." },
-          { id: "q_l3_3", level: 3, type: "open", topic_id: "compounds_molecules_reactions", prompt: "נתח מדוע סיגריה אלקטרונית עלולה להטעות תלמידים לגבי מידת הסיכון שלה, בהתבסס על שינוי כימי ובעירה.", model_answer: "מכיוון שאין בה בעירה של טבק ולא רואים עשן שחור או זפת, אך עדיין יש חומרים פעילים/מזיקים והרכב הנוזל משתנה בחימום." }
-        ]
-      }
-    ];
-
-    const CUSTOM_PACKS_KEY = "study_pack_custom_packs_v1";
-    let packs = [];
-    let selectedChildId = null;
-    let currentPack = null;
-    let currentCardIdx = 0;
-    let cardFlipped = false;
-    let selectedQuizLevel = 1;
-
-    function loadAllPacks() {
-      let custom = [];
-      try { custom = JSON.parse(safeStorage.getItem(CUSTOM_PACKS_KEY) || "[]"); } catch (e) {}
-      const map = new Map();
-      EMBEDDED_PACKS.forEach(p => map.set(p.child_id + "::" + p.subject, p));
-      custom.forEach(p => map.set(p.child_id + "::" + p.subject, p));
-      packs = Array.from(map.values());
-    }
-    function stateKey(p) { return "study_state::" + p.child_id + "::" + p.subject + "::" + p.exam_id; }
-    function loadState(p) { try { return JSON.parse(safeStorage.getItem(stateKey(p)) || "{}") || {}; } catch (e) { return {}; } }
-    function saveState(p, s) { safeStorage.setItem(stateKey(p), JSON.stringify(s)); }
-
-    function isLevelComplete(pack, st, level) {
-      const lqs = (pack.questions || []).filter(q => q.level === level);
-      if (!lqs.length) return true;
-      const qst = st.quiz || {};
-      return lqs.every(q => {
-        if (q.type === "mcq") return qst[q.id] === q.answer_index;
-        return !!(qst[q.id + "_checked"] || (qst[q.id + "_text"] && qst[q.id + "_text"].trim().length > 10));
-      });
-    }
-
-    function getUnlockedLevel(pack, st) {
-      if (!isLevelComplete(pack, st, 1)) return 1;
-      if (!isLevelComplete(pack, st, 2)) return 2;
-      return 3;
-    }
-
-    function getUniqueChildren() {
-      const m = new Map();
-      packs.forEach(p => { if (!m.has(p.child_id)) m.set(p.child_id, { id: p.child_id, name: p.child_name, grade: p.grade }); });
-      return Array.from(m.values());
-    }
-
-    function renderSelector() {
-      const grid = document.getElementById("profilesGrid");
-      grid.innerHTML = "";
-      getUniqueChildren().forEach(ch => {
-        const el = document.createElement("button");
-        el.type = "button";
-        el.className = "profile-card" + (selectedChildId === ch.id ? " active" : "");
-        el.innerHTML = '<div class="profile-name">' + ch.name + '</div><div class="profile-meta">כיתה ' + ch.grade + '</div>';
-        el.onclick = () => { selectedChildId = ch.id; renderSelector(); renderSubjects(); };
-        grid.appendChild(el);
-      });
-    }
-
-    function renderSubjects() {
-      const sec = document.getElementById("subjectSection");
-      const grid = document.getElementById("subjectsGrid");
-      if (!selectedChildId) { sec.classList.add("hidden"); return; }
-      sec.classList.remove("hidden");
-      grid.innerHTML = "";
-      packs.filter(p => p.child_id === selectedChildId).forEach(p => {
-        const el = document.createElement("button");
-        el.type = "button";
-        el.className = "profile-card";
-        el.innerHTML = '<div class="profile-name">' + p.subject_label + '</div><div class="profile-meta">' + p.exam_title + '</div>';
-        el.onclick = () => openPack(p);
-        grid.appendChild(el);
-      });
-    }
-
-    function showSelector() {
-      currentPack = null;
-      document.getElementById("selectorView").classList.remove("hidden");
-      document.getElementById("studyView").classList.add("hidden");
-      document.getElementById("switchBtn").classList.add("hidden");
-      document.getElementById("headerSubtitle").textContent = "בחרו שם ומקצוע כדי להתחיל ללמוד";
-      renderSelector(); renderSubjects();
-    }
-
-    function openPack(pack) {
-      currentPack = pack; currentCardIdx = 0; cardFlipped = false;
-      const st = loadState(pack);
-      selectedQuizLevel = getUnlockedLevel(pack, st);
-      document.getElementById("selectorView").classList.add("hidden");
-      document.getElementById("studyView").classList.remove("hidden");
-      document.getElementById("switchBtn").classList.remove("hidden");
-      document.getElementById("headerSubtitle").textContent = pack.child_name + " • כיתה " + pack.grade + " • " + pack.subject_label;
-      document.getElementById("examTitle").textContent = pack.exam_title;
-      document.getElementById("sourceBasis").textContent = pack.source_basis || "";
-      updateProgress(); switchTab("summaries"); loadCurrentJsonToBox();
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      ["Summaries", "Flashcards", "Quiz", "Overview"].forEach(name => {
-        document.getElementById("tab" + name).classList.toggle("hidden", name.toLowerCase() !== tab);
-      });
-      if (tab === "summaries") renderSummaries();
-      if (tab === "flashcards") renderFlashcards();
-      if (tab === "quiz") renderQuiz();
-      if (tab === "overview") renderOverview();
-    }
-
-    function updateProgress() {
-      if (!currentPack) return;
-      const st = loadState(currentPack);
-      const topics = currentPack.topics || [];
-      const done = topics.filter(t => st.topics && st.topics[t.id] && st.topics[t.id].understood).length;
-      const pct = topics.length ? Math.round((done / topics.length) * 100) : 0;
-      document.getElementById("progressText").textContent = done + "/" + topics.length + " נושאים הובנו (" + pct + "%)";
-      document.getElementById("progressFill").style.width = pct + "%";
-    }
-
-    function renderSummaries() {
-      const box = document.getElementById("tabSummaries");
-      const st = loadState(currentPack);
-      st.topics = st.topics || {};
-      box.innerHTML = "";
-      (currentPack.topics || []).forEach((t, idx) => {
-        const ts = st.topics[t.id] || { understood: false, rating: 0 };
-        const card = document.createElement("div");
-        card.className = "card";
-        const sectionsHtml = (t.detailed_sections || []).map(s =>
-          '<div class="section-block"><h4>' + s.heading + '</h4><p>' + s.text + '</p></div>'
-        ).join("");
-        let callouts = "";
-        if (t.worked_example) callouts += '<div class="callout example"><strong>דוגמה פתורה:</strong>' + t.worked_example + '</div>';
-        if (t.exam_trap) callouts += '<div class="callout trap"><strong>מלכודת מבחן:</strong>' + t.exam_trap + '</div>';
-        if (t.notebook_check) callouts += '<div class="callout check"><strong>מה לבדוק במחברת / בספר:</strong>' + t.notebook_check + '</div>';
-        const ratingBtns = [1, 2, 3, 4, 5].map(n =>
-          '<button type="button" class="rate-btn ' + (ts.rating === n ? "selected" : "") + '" onclick="setTopicRating(\'' + t.id + '\', ' + n + ')">' + n + '</button>'
-        ).join("");
-        card.innerHTML =
-          '<div class="topic-header"><span class="badge source">' + (t.source_tag || "סיכום לימודי") + '</span><h3>' + (idx + 1) + '. ' + t.title + '</h3></div>' +
-          '<p style="font-weight:500;color:#0f172a;margin-top:0;">' + t.short_summary + '</p>' + sectionsHtml + callouts +
-          '<div class="understanding-bar"><label class="check-label"><input type="checkbox" ' + (ts.understood ? "checked" : "") + ' onchange="toggleUnderstood(\'' + t.id + '\', this.checked)" />קראתי והבנתי</label>' +
-          '<div class="rating-group"><span style="font-size:0.86rem;color:var(--muted);margin-left:4px;">רמת הבנה (1–5):</span>' + ratingBtns + '</div></div>';
-        box.appendChild(card);
-      });
-    }
-
-    function toggleUnderstood(topicId, val) {
-      const st = loadState(currentPack);
-      st.topics = st.topics || {};
-      st.topics[topicId] = st.topics[topicId] || { understood: false, rating: 0 };
-      st.topics[topicId].understood = val;
-      saveState(currentPack, st); updateProgress();
-    }
-    function setTopicRating(topicId, n) {
-      const st = loadState(currentPack);
-      st.topics = st.topics || {};
-      st.topics[topicId] = st.topics[topicId] || { understood: false, rating: 0 };
-      st.topics[topicId].rating = n;
-      saveState(currentPack, st); renderSummaries();
-    }
-
-    function renderFlashcards() {
-      const box = document.getElementById("tabFlashcards");
-      const cards = currentPack.flashcards || [];
-      if (!cards.length) { box.innerHTML = '<div class="card"><p>אין כרגע כרטיסיות בחבילה זו.</p></div>'; return; }
-      const c = cards[currentCardIdx % cards.length];
-      box.innerHTML =
-        '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-        '<strong>כרטיסייה ' + ((currentCardIdx % cards.length) + 1) + ' מתוך ' + cards.length + '</strong><span style="font-size:0.85rem;color:var(--muted);">לחצו כדי להפוך</span></div>' +
-        '<button type="button" class="flashcard ' + (cardFlipped ? "flipped" : "") + '" onclick="flipCard()">' +
-        '<div class="flashcard-label">' + (cardFlipped ? "תשובה" : "שאלה") + '</div><div class="flashcard-text">' + (cardFlipped ? c.back : c.front) + '</div></button>' +
-        '<div style="display:flex;justify-content:space-between;margin-top:14px;"><button type="button" onclick="prevCard()">הקודמת</button><button type="button" class="primary" onclick="nextCard()">הבאה</button></div></div>';
-    }
-    function flipCard() { cardFlipped = !cardFlipped; renderFlashcards(); }
-    function nextCard() { currentCardIdx++; cardFlipped = false; renderFlashcards(); }
-    function prevCard() {
-      const len = (currentPack.flashcards || []).length;
-      if (!len) return;
-      currentCardIdx = (currentCardIdx - 1 + len) % len;
-      cardFlipped = false; renderFlashcards();
-    }
-
-    function renderQuiz() {
-      const box = document.getElementById("tabQuiz");
-      const qs = currentPack.questions || [];
-      if (!qs.length) { box.innerHTML = '<div class="card"><p>אין כרגע שאלות תרגול בחבילה זו.</p></div>'; return; }
-      const st = loadState(currentPack);
-      st.quiz = st.quiz || {};
-      const unlocked = getUnlockedLevel(currentPack, st);
-      if (selectedQuizLevel > unlocked) selectedQuizLevel = unlocked;
-
-      const levelNames = { 1: "רמה 1: בסיס", 2: "רמה 2: יישום", 3: "רמה 3: אתגר" };
-      const barHtml = [1, 2, 3].map(lvl => {
-        const isLocked = lvl > unlocked;
-        const isActive = selectedQuizLevel === lvl;
-        const done = isLevelComplete(currentPack, st, lvl);
-        return '<button type="button" class="level-btn ' + (isActive ? "active" : "") + '" ' + (isLocked ? "disabled" : "") + ' onclick="selectQuizLevel(' + lvl + ')">' +
-          levelNames[lvl] + (isLocked ? " 🔒" : (done ? " ✅" : "")) + '</button>';
-      }).join("");
-
-      const levelQs = qs.filter(q => (q.level || 1) === selectedQuizLevel);
-      const lvlDone = isLevelComplete(currentPack, st, selectedQuizLevel);
-
-      let banner = '<div class="card"><div class="level-bar">' + barHtml + '</div>';
-      if (lvlDone && selectedQuizLevel < 3) {
-        banner += '<div class="callout success"><strong>כל הכבוד! השלמת את ' + levelNames[selectedQuizLevel] + '.</strong>' +
-          '<button type="button" class="primary small" style="margin-top:8px;" onclick="selectQuizLevel(' + (selectedQuizLevel + 1) + ')">עבור לרמה ' + (selectedQuizLevel + 1) + ' (יותר קשה)</button></div>';
-      } else if (selectedQuizLevel === 3 && lvlDone) {
-        banner += '<div class="callout success"><strong>מעולה! עברת גם את רמה 3 (אתגר).</strong> בדוק בלשונית "סיכום וחזרה" אם נשארו נושאים לחיזוק.</div>';
-      } else {
-        banner += '<div style="font-size:0.9rem;color:var(--muted);">ענה נכון על כל השאלות ברמה זו כדי לפתוח את הרמה הבאה.</div>';
-      }
-      banner += '</div>';
-
-      const cardsHtml = levelQs.map((q, idx) => {
-        if (q.type === "mcq") {
-          const chosen = st.quiz[q.id];
-          const optsHtml = q.options.map((o, oi) => {
-            let cls = "option-btn";
-            if (chosen !== undefined) {
-              if (oi === q.answer_index) cls += " correct";
-              else if (oi === chosen) cls += " wrong";
-            }
-            return '<button type="button" class="' + cls + '" onclick="answerMcq(\'' + q.id + '\', ' + oi + ')">' + o + '</button>';
-          }).join("");
-          const expHtml = chosen !== undefined ? '<div class="callout example" style="margin-top:10px;"><strong>הסבר:</strong>' + (q.explanation || "") + '</div>' : "";
-          return '<div class="card"><span class="badge lvl">' + levelNames[selectedQuizLevel] + '</span><h4 style="margin-top:4px;">שאלה ' + (idx + 1) + ': ' + q.prompt + '</h4>' + optsHtml + expHtml + '</div>';
-        } else {
-          const savedAns = st.quiz[q.id + "_text"] || "";
-          const shown = !!st.quiz[q.id + "_shown"];
-          const checked = !!st.quiz[q.id + "_checked"];
-          return '<div class="card"><span class="badge lvl">' + levelNames[selectedQuizLevel] + '</span><h4 style="margin-top:4px;">שאלה פתוחה ' + (idx + 1) + ': ' + q.prompt + '</h4>' +
-            '<textarea placeholder="כתבו כאן את התשובה שלכם..." oninput="saveOpenAnswer(\'' + q.id + '\', this.value)">' + savedAns + '</textarea>' +
-            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">' +
-            '<button type="button" class="small primary" onclick="toggleModelAnswer(\'' + q.id + '\')">' + (shown ? "הסתר תשובת מודל" : "הצג תשובת מודל") + '</button>' +
-            '<label class="check-label" style="font-size:0.9rem;"><input type="checkbox" ' + (checked ? "checked" : "") + ' onchange="markOpenChecked(\'' + q.id + '\', this.checked)" />עניתי נכון לפי המודל</label>' +
-            '</div>' +
-            (shown ? '<div class="callout check" style="margin-top:10px;"><strong>תשובת מודל:</strong>' + (q.model_answer || "") + '</div>' : "") + '</div>';
-        }
-      }).join("");
-
-      box.innerHTML = banner + cardsHtml;
-    }
-
-    function selectQuizLevel(lvl) { selectedQuizLevel = lvl; renderQuiz(); }
-    function answerMcq(qid, idx) {
-      const st = loadState(currentPack);
-      st.quiz = st.quiz || {};
-      st.quiz[qid] = idx;
-      saveState(currentPack, st);
-      const nextUnlocked = getUnlockedLevel(currentPack, st);
-      if (isLevelComplete(currentPack, st, selectedQuizLevel) && selectedQuizLevel < 3 && nextUnlocked > selectedQuizLevel) {
-        selectedQuizLevel = nextUnlocked;
-      }
-      renderQuiz();
-    }
-    function saveOpenAnswer(qid, val) {
-      const st = loadState(currentPack); st.quiz = st.quiz || {}; st.quiz[qid + "_text"] = val; saveState(currentPack, st);
-    }
-    function toggleModelAnswer(qid) {
-      const st = loadState(currentPack); st.quiz = st.quiz || {}; st.quiz[qid + "_shown"] = !st.quiz[qid + "_shown"]; saveState(currentPack, st); renderQuiz();
-    }
-    function markOpenChecked(qid, val) {
-      const st = loadState(currentPack); st.quiz = st.quiz || {}; st.quiz[qid + "_checked"] = val; saveState(currentPack, st); renderQuiz();
-    }
-
-    function getTopicsNeedingReview(pack, st) {
-      const qst = st.quiz || {};
-      const wrongTopicIds = new Set();
-      (pack.questions || []).forEach(q => {
-        if (q.type === "mcq" && qst[q.id] !== undefined && qst[q.id] !== q.answer_index) {
-          wrongTopicIds.add(q.topic_id);
-        }
-      });
-      return (pack.topics || []).filter(t => {
-        const ts = (st.topics && st.topics[t.id]) || {};
-        const lowRating = ts.rating && ts.rating <= 3;
-        const notUnderstood = !ts.understood;
-        const hadWrong = wrongTopicIds.has(t.id);
-        return notUnderstood || lowRating || hadWrong;
-      }).map(t => {
-        const ts = (st.topics && st.topics[t.id]) || {};
-        const reasons = [];
-        if (wrongTopicIds.has(t.id)) reasons.push("טעות בתרגול");
-        if (ts.rating && ts.rating <= 3) reasons.push("דירוג הבנה נמוך (" + ts.rating + "/5)");
-        if (!ts.understood) reasons.push("טרם סומן כהובן");
-        return { topic: t, reasons };
-      });
-    }
-
-    function renderOverview() {
-      const box = document.getElementById("tabOverview");
-      const st = loadState(currentPack);
-      const topics = currentPack.topics || [];
-      let done = 0, ratingSum = 0, ratingCount = 0;
-      const rows = topics.map(t => {
-        const ts = (st.topics && st.topics[t.id]) || {};
-        if (ts.understood) done++;
-        if (ts.rating) { ratingSum += ts.rating; ratingCount++; }
-        return '<li><strong>' + t.title + ':</strong> ' + (ts.understood ? "הובן ✅" : "טרם סומן") + (ts.rating ? " — דירוג " + ts.rating + "/5" : "") + '</li>';
-      }).join("");
-      const avg = ratingCount ? (ratingSum / ratingCount).toFixed(1) : "—";
-
-      const needsReview = getTopicsNeedingReview(currentPack, st);
-      let reviewHtml = "";
-      if (!needsReview.length) {
-        reviewHtml = '<div class="callout success"><strong>מצוין! אין כרגע נושאים שמסומנים לחזרה דחופה.</strong></div>';
-      } else {
-        reviewHtml = '<h4 style="margin-top:16px;color:var(--danger);">מה צריך לחזור עליו שוב (' + needsReview.length + '):</h4>' +
-          needsReview.map(item =>
-            '<div class="review-item"><div><strong>' + item.topic.title + '</strong><div style="font-size:0.86rem;color:var(--danger);">סיבה: ' + item.reasons.join(" • ") + '</div></div>' +
-            '<button type="button" class="small primary" onclick="switchTab(\'summaries\')">פתח סיכום</button></div>'
-          ).join("");
-      }
-
-      box.innerHTML =
-        '<div class="card"><h3 style="margin-top:0;">סיכום התקדמות וחזרה — ' + currentPack.child_name + ' (' + currentPack.subject_label + ')</h3>' +
-        '<div class="stats-row">' +
-        '<div class="stat-box"><div class="stat-val">' + done + '/' + topics.length + '</div><div class="stat-lbl">נושאים שסומנו כהובנו</div></div>' +
-        '<div class="stat-box"><div class="stat-val">' + avg + '</div><div class="stat-lbl">ממוצע הבנה עצמית</div></div>' +
-        '<div class="stat-box"><div class="stat-val">' + getUnlockedLevel(currentPack, st) + '/3</div><div class="stat-lbl">רמת תרגול פתוחה</div></div>' +
-        '<div class="stat-box"><div class="stat-val">' + needsReview.length + '</div><div class="stat-lbl">נושאים לחזרה</div></div>' +
-        '</div>' + reviewHtml +
-        '<ul style="margin-top:16px;padding-right:20px;">' + rows + '</ul></div>';
-    }
-
-    function toggleParentDrawer() {
-      const el = document.getElementById("parentDrawer");
-      el.classList.toggle("hidden");
-      if (!el.classList.contains("hidden")) loadCurrentJsonToBox();
-    }
-    function loadCurrentJsonToBox() { document.getElementById("parentJsonArea").value = JSON.stringify(currentPack || packs[0], null, 2); }
-    function importParentJson() {
-      const msg = document.getElementById("parentMsg");
-      try {
-        const obj = JSON.parse(document.getElementById("parentJsonArea").value);
-        if (!obj.child_id || !obj.subject || !Array.isArray(obj.topics)) throw new Error("חסרים שדות חובה");
-        let custom = [];
-        try { custom = JSON.parse(safeStorage.getItem(CUSTOM_PACKS_KEY) || "[]"); } catch (e) {}
-        custom = custom.filter(p => !(p.child_id === obj.child_id && p.subject === obj.subject));
-        custom.push(obj);
-        safeStorage.setItem(CUSTOM_PACKS_KEY, JSON.stringify(custom));
-        loadAllPacks(); openPack(obj);
-        msg.style.color = "var(--success)"; msg.textContent = "החבילה נשמרה ונטענה בהצלחה!";
-      } catch (e) { msg.style.color = "var(--danger)"; msg.textContent = "שגיאה בקובץ ה-JSON: " + e.message; }
-    }
-    function exportCurrentJson() {
-      const area = document.getElementById("parentJsonArea");
-      const msg = document.getElementById("parentMsg");
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(area.value).then(() => {
-          msg.style.color = "var(--accent)"; msg.textContent = "ה-JSON הועתק ללוח.";
-        }).catch(() => { area.focus(); area.select(); document.execCommand("copy"); msg.style.color = "var(--accent)"; msg.textContent = "ה-JSON הועתק ללוח."; });
-      } else { area.focus(); area.select(); document.execCommand("copy"); msg.style.color = "var(--accent)"; msg.textContent = "ה-JSON הועתק ללוח."; }
-    }
-    function resetCurrentProgress() {
-      if (!currentPack) return;
-      safeStorage.removeItem(stateKey(currentPack));
-      selectedQuizLevel = 1;
-      updateProgress(); renderSummaries();
-      const msg = document.getElementById("parentMsg");
-      msg.style.color = "var(--warn)"; msg.textContent = "ההתקדמות עבור החבילה הנוכחית אופסה.";
-    }
-
-    if (!storageAvailable) document.getElementById("storageNotice").classList.remove("hidden");
-    loadAllPacks();
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const qChild = params.get("child");
-      const qSubject = params.get("subject");
-      if (qChild && qSubject) {
-        const found = packs.find(p => p.child_id === qChild && p.subject === qSubject);
-        if (found) { selectedChildId = found.child_id; openPack(found); } else showSelector();
-      } else if (qChild) { selectedChildId = qChild; showSelector(); } else showSelector();
-    } catch (e) { showSelector(); }
-  </script>
-</body>
-</html>
+          // רמה 3 — אתגר והעמקה (12 שאלות)
+          { id: "q_l3_1", level: 3, type: "mcq", topic_id: "atom_structure_periodic", prompt: "מדוע עוצמת התגובה של מתכות אלקליות עם מים עולה ככל שיורדים בטור?", options: ["האלקטרון החיצוני רחוק יותר מהגרעין וקשור חלש יותר ולכן קל יותר למים לחטוף אותו", "כי מספר הפרוטונים קטן יותר", "כי הן הופכות לגז אציל", "כי הצפיפות מתאפסת"], answer_index: 0, explanation: "מרחק גדול יותר מחליש את המשיכה לאלקטרון החיצוני." },
+          { id: "q_l3_2", level: 3, type: "mcq", topic_id: "atom_structure_periodic", prompt: "שני מכלים זהים מכילים מספר שווה של אטומי גז — הליום (He) וקסנון (Xe). באיזה מכל המסה גדולה יותר?", options: ["במכל הקסנון (Xe), כי מסת כל אטום שלו גדולה הרבה יותר", "במכל ההליום (He)", "המסה זהה בדיוק", "אי אפשר לדעת בלי pH"], answer_index: 0, explanation: "לכל אטום קסנון מספר מסה גבוה בהרבה." },
+          { id: "q_l3_3", level: 3, type: "mcq", topic_id: "atom_structure_periodic", prompt: "אם נוסיף פרוטון אחד לגרעין של אטום כלשהו, מה יקרה?", options: ["נקבל יסוד חדש בטבלה המחזורית", "נקבל רק יון של אותו יסוד", "המסה תקטן", "הוא יהפוך לתערובת"], answer_index: 0, explanation: "מספר הפרוטונים קובע את זהות היסוד." },
+          { id: "q_l3_4", level: 3, type: "mcq", topic_id: "compounds_molecules_reactions", prompt: "בניסוח תגובה כימית של בעירת ניקוטין, מה מייצגים הציאניד-מימן ופחמן חד-חמצני?", options: ["תוצרים (חומרים חדשים שנוצרו)", "מגיבים (חומרים שהיו בהתחלה)", "מסגים", "יסודות אצילים"], answer_index: 0, explanation: "הם מופיעים בסוף התהליך ונוצרו מפירוק המגיבים." },
+          { id: "q_l3_5", level: 3, type: "mcq", topic_id: "acids_bases_ph", prompt: "תלמיד הוסיף עוד ועוד בסיס לתמיסה שכבר נמצאת ב-pH = 12 (חלק ג' בגרף). מה יקרה ל-pH?", options: ["הוא יישאר גבוה ויעלה בהדרגה איטית מאוד", "הוא יצנח מיד ל-2", "הוא יעלה בקפיצה חדה של 10 יחידות", "הוא יירד ל-7"], answer_index: 0, explanation: "כשיש כבר עודף בסיס, התוספת משנה את ה-pH לאט מאוד." },
+          { id: "q_l3_6", level: 3, type: "mcq", topic_id: "acids_bases_ph", prompt: "איזה ניסוי יוכיח שהתרחשה תגובת סתירה ולא רק מיהול במים?", options: ["התקרבות ה-pH ל-7 תוך שחרור חום/תגובה בין חומצה לבסיס", "שינוי צבע הכוס", "הוספת חול", "הקפאה"], answer_index: 0, explanation: "סתירה משנה את החומציות/בסיסיות דרך תגובה כימית." },
+          { id: "q_l3_7", level: 3, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "מה ההבדל המבני העיקרי בין מסג (פרק 3) לחומר מרוכב (פרק 3)?", options: ["מסג הוא תערובת אחידה; חומר מרוכב הוא תערובת לא אחידה בעלת שכבות/מבנה מכוון", "שניהם תמיד יסודות טהורים", "מסג הוא תמיד נוזל וחומר מרוכב תמיד גז", "אין הבדל ביניהם"], answer_index: 0, explanation: "מסג אחיד; חומר מרוכב לא אחיד ומבוסס על שילוב מבני." },
+          { id: "q_l3_8", level: 3, type: "mcq", topic_id: "mixtures_alloys_flow_composites", prompt: "איזה מהחפצים הבאים הוא דוגמה לחומר מרוכב?", options: ["קסדה העשויה משכבות של רצועות נייר עיתון ודבק", "מלח שולחן מומס במים", "נחושת טהורה", "חמצן באוויר"], answer_index: 0, explanation: "שילוב של שכבות נייר ודבק יוצר תערובת לא אחידה חזקה יותר." },
+          { id: "q_l3_9", level: 3, type: "mcq", topic_id:
