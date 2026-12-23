@@ -314,6 +314,104 @@
       margin-bottom: 8px;
     }
     .hidden { display: none !important; }
+
+    /* Portal main tabs (Student / Parent) */
+    .portal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .portal-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 1.05rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .portal-tab:hover { border-color: #94a3b8; color: var(--text); }
+    .portal-tab.active-student {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .portal-tab.active-parent {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    /* Password lock card */
+    .lock-card {
+      max-width: 440px;
+      margin: 20px auto;
+      text-align: center;
+      padding: 28px 22px;
+    }
+    .lock-icon {
+      font-size: 2.4rem;
+      margin-bottom: 8px;
+    }
+    .pin-input {
+      width: 100%;
+      max-width: 220px;
+      text-align: center;
+      letter-spacing: 6px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      margin: 12px auto 10px;
+      display: block;
+    }
+    .pin-input:focus { outline: none; border-color: var(--primary); }
+    .pin-error {
+      color: var(--danger);
+      font-size: 0.9rem;
+      font-weight: 600;
+      min-height: 22px;
+      margin-bottom: 8px;
+    }
+
+    /* Drive folder hierarchy tree */
+    .drive-tree {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      color: #334155;
+      line-height: 1.7;
+    }
+    .drive-node { display: flex; align-items: center; gap: 6px; }
+    .drive-indent-1 { padding-right: 18px; }
+    .drive-indent-2 { padding-right: 36px; }
+    .drive-indent-3 { padding-right: 54px; font-weight: 700; color: var(--primary-dark); }
+    .child-card-manage {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .child-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
@@ -325,13 +423,22 @@
     <header>
       <div class="brand">
         <h1>מרכז ההכנה למבחנים</h1>
-        <p id="headerSubtitle">בחרו שם ומקצוע כדי להתחיל ללמוד</p>
+        <p id="headerSubtitle">בחרו מסך תלמיד או מסך הורה</p>
       </div>
       <div class="header-actions">
         <button id="switchBtn" type="button" class="hidden" onclick="showSelector()">החלפת ילד / מקצוע</button>
-        <button type="button" class="ghost small" onclick="toggleParentDrawer()">ניהול הורה</button>
+        <button id="lockParentBtn" type="button" class="small hidden" onclick="lockParentMode()">🔒 נעל מסך הורה</button>
       </div>
     </header>
+
+    <div class="portal-tabs" id="portalTabs">
+      <button type="button" id="portalTabStudent" class="portal-tab active-student" onclick="switchPortalTab('student')">
+        <span>🎓</span><span>מסך תלמיד</span>
+      </button>
+      <button type="button" id="portalTabParent" class="portal-tab" onclick="switchPortalTab('parent')">
+        <span id="parentTabLockIcon">🔒</span><span>מסך הורה</span>
+      </button>
+    </div>
 
     <section id="selectorView" class="card">
       <h2 style="margin-top:0;">1. מי לומד/ת היום?</h2>
@@ -340,6 +447,18 @@
       <div id="subjectSection" class="hidden" style="margin-top:20px;">
         <h2>2. באיזה מקצוע מתכוננים?</h2>
         <div id="subjectsGrid" class="grid-2"></div>
+      </div>
+    </section>
+
+    <section id="parentLockView" class="card lock-card hidden">
+      <div class="lock-icon">🔒</div>
+      <h2 style="margin:0 0 6px;">מסך הורה מוגן בסיסמה</h2>
+      <p style="margin:0 0 8px;color:var(--muted);font-size:0.92rem;">הזינו את סיסמת ההורה כדי לגשת להגדרות הילדים ולניהול תיקיות Google Drive.</p>
+      <input id="parentPinInput" type="password" inputmode="numeric" class="pin-input" placeholder="••••••" maxlength="12" onkeydown="if(event.key==='Enter') unlockParentMode();" />
+      <div id="parentPinError" class="pin-error"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="primary" onclick="unlockParentMode()">כניסה למסך הורה</button>
+        <button type="button" onclick="switchPortalTab('student')">חזרה למסך תלמיד</button>
       </div>
     </section>
 
@@ -370,16 +489,46 @@
       <div id="tabOverview" class="hidden"></div>
     </section>
 
-    <section id="parentDrawer" class="parent-drawer hidden">
-      <h3 style="margin-top:0;">מגירת הורה — ניהול פרופילים וחבילות לימוד</h3>
+    <section id="parentDrawer" class="parent-drawer hidden" style="margin-top:0;border-style:solid;border-color:var(--border);background:var(--card);box-shadow:var(--shadow);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <div>
+          <h2 style="margin:0;">מסך הורה — הגדרות ילדים ומבנה תיקיות Drive</h2>
+          <p style="margin:2px 0 0;font-size:0.88rem;color:var(--muted);">כל ילד מוגדר עם תיקייה ב-Google Drive לפי המבנה: <strong>חומרי לימוד למבחנים / שם הילד / מקצוע / נושא המבחן</strong></p>
+        </div>
+      </div>
+
       <div id="childrenManageList" style="margin-bottom:16px;"></div>
 
-      <div class="card" style="margin-bottom:14px;">
-        <h4 style="margin-top:0;">הוספה / עריכת פרופיל ילד</h4>
+      <div class="card" style="margin-bottom:14px;background:#f0fdfa;border-color:#99f6e4;box-shadow:none;">
+        <h4 style="margin-top:0;color:var(--accent);">העלאת קבצים ישירה לתיקיית המבחן ב-Google Drive</h4>
+        <div class="form-grid" style="margin-bottom:8px;">
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="driveWebAppUrl">כתובת Google Apps Script Web App (לא חובה — להעלאה אוטומטית בלחיצת כפתור)</label>
+            <input id="driveWebAppUrl" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" oninput="saveDriveWebAppUrl()" />
+          </div>
+          <div class="field">
+            <label for="uploadProfileSelect">בחרו תיקיית מבחן יעד</label>
+            <select id="uploadProfileSelect" onchange="updateUploadTargetPreview()"></select>
+          </div>
+          <div class="field">
+            <label for="driveFileInput">בחרו קבצים (PDF, תמונות, סיכומים)</label>
+            <input id="driveFileInput" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.txt,.json" />
+          </div>
+        </div>
+        <div id="uploadTargetPreview" style="font-size:0.86rem;color:#334155;margin-bottom:10px;"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="accent small" onclick="uploadFilesToDrive()">⬆️ העלה קבצים לתיקייה בדרייב</button>
+          <button type="button" class="small" onclick="openSelectedUploadFolder()">פתח תיקיית יעד בדרייב ↗</button>
+        </div>
+        <div id="uploadStatusMsg" style="margin-top:8px;font-size:0.88rem;font-weight:600;"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;background:#f8fafc;box-shadow:none;">
+        <h4 style="margin-top:0;">הוספה / עריכת פרופיל ילד ותיקיית Drive</h4>
         <div class="form-grid">
           <div class="field">
-            <label for="pfName">שם הילד/ה</label>
-            <input id="pfName" type="text" placeholder="למשל: שי" />
+            <label for="pfName">שם הילד/ה (תיקיית אב)</label>
+            <input id="pfName" type="text" placeholder="למשל: שי" oninput="updateLiveDrivePreview()" />
           </div>
           <div class="field">
             <label for="pfAge">גיל</label>
@@ -400,8 +549,12 @@
             </select>
           </div>
           <div class="field">
-            <label for="pfSubject">מקצוע</label>
-            <input id="pfSubject" type="text" value="מדעים" />
+            <label for="pfSubject">מקצוע (תת-תיקייה 1)</label>
+            <input id="pfSubject" type="text" value="מדעים" oninput="updateLiveDrivePreview()" />
+          </div>
+          <div class="field">
+            <label for="pfExamTopic">נושא המבחן (תת-תיקייה 2)</label>
+            <input id="pfExamTopic" type="text" value="מבחן דצמבר" placeholder="למשל: מבחן דצמבר" oninput="updateLiveDrivePreview()" />
           </div>
           <div class="field">
             <label for="pfStartLevel">רמה התחלתית</label>
@@ -412,10 +565,15 @@
               <option value="3">רמה 3: אתגר</option>
             </select>
           </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="pfDriveUrl">קישור לתיקייה ב-Google Drive (אופציונלי)</label>
+            <input id="pfDriveUrl" type="url" dir="ltr" placeholder="https://drive.google.com/drive/folders/..." />
+          </div>
         </div>
+        <div id="liveDrivePreview" class="drive-tree" style="margin-bottom:10px;"></div>
         <div id="levelHint" style="font-size:0.84rem;color:var(--accent);margin-bottom:10px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="primary small" onclick="saveChildProfile()">שמור פרופיל</button>
+          <button type="button" class="primary small" onclick="saveChildProfile()">שמור פרופיל ומבנה תיקייה</button>
           <button type="button" class="small" onclick="resetChildForm()">נקה טופס</button>
         </div>
       </div>
@@ -466,8 +624,23 @@
     var CHILD_PROFILES_KEY = "study_pack_child_profiles_v2";
     var CUSTOM_PACKS_KEY = "study_pack_custom_packs_v2";
 
+    var PARENT_PASSWORD = "101226";
+    var DRIVE_ROOT_FOLDER = "חומרי לימוד למבחנים";
+    var parentUnlocked = false;
+    var activePortalTab = "student";
+
     var DEFAULT_PROFILES = [
-      { child_id: "shay", child_name: "שי", age: 13, grade: "ח'", subject: "science", subject_label: "מדעים", start_level: "1" }
+      {
+        child_id: "shay",
+        child_name: "שי",
+        age: 13,
+        grade: "ח'",
+        subject: "science",
+        subject_label: "מדעים",
+        exam_topic: "מבחן דצמבר",
+        drive_url: "",
+        start_level: "1"
+      }
     ];
 
     var BASE_SCIENCE_PACK = {
@@ -672,6 +845,13 @@
 
     function cloneObj(obj) { return JSON.parse(JSON.stringify(obj)); }
 
+    function escapeJsAttr(str) {
+      return String(str || "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;");
+    }
+
     function computeSuggestedLevel(grade, age) {
       var g = String(grade || "");
       var a = Number(age || 0);
@@ -769,15 +949,146 @@
         var el = document.createElement("button");
         el.type = "button";
         el.className = "profile-card";
-        el.innerHTML = '<div class="profile-name">' + p.subject_label + '</div><div class="profile-meta">' + p.exam_title + '</div>';
+        el.innerHTML = '<div class="profile-name">' + p.subject_label + '</div><div class="profile-meta">' + (p.exam_topic ? p.exam_topic + " • " : "") + p.exam_title + '</div>';
         el.onclick = function() { openPack(p); };
         grid.appendChild(el);
       });
     }
 
+
+    function getDriveFolderPath(pr) {
+      var child = (pr.child_name || "שם הילד").trim();
+      var subj = (pr.subject_label || pr.subject || "מקצוע").trim();
+      var topic = (pr.exam_topic || "נושא המבחן").trim();
+      return DRIVE_ROOT_FOLDER + " / " + child + " / " + subj + " / " + topic;
+    }
+
+    function renderDriveTreeHtml(childName, subjectLabel, examTopic) {
+      var c = (childName || "שם הילד").trim();
+      var s = (subjectLabel || "מקצוע").trim();
+      var t = (examTopic || "נושא המבחן").trim();
+      return '<div class="drive-node">📁 <strong>' + DRIVE_ROOT_FOLDER + '</strong> (תיקיית שורש)</div>' +
+             '<div class="drive-node drive-indent-1">📁 ' + c + '</div>' +
+             '<div class="drive-node drive-indent-2">📁 ' + s + '</div>' +
+             '<div class="drive-node drive-indent-3">📁 ' + t + '</div>';
+    }
+
+    function updateLiveDrivePreview() {
+      var box = document.getElementById("liveDrivePreview");
+      if (!box) return;
+      var c = document.getElementById("pfName").value;
+      var s = document.getElementById("pfSubject").value;
+      var t = document.getElementById("pfExamTopic").value;
+      box.innerHTML = renderDriveTreeHtml(c, s, t);
+    }
+
+    function copyDrivePath(path) {
+      var msg = document.getElementById("parentMsg");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(path).then(function() {
+          msg.style.color = "var(--accent)";
+          msg.textContent = "נתיב התיקייה הועתק: " + path;
+        }).catch(function() {
+          msg.style.color = "var(--accent)";
+          msg.textContent = "נתיב התיקייה: " + path;
+        });
+      } else {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "נתיב התיקייה: " + path;
+      }
+    }
+
+    function updatePortalTabStyles() {
+      var stBtn = document.getElementById("portalTabStudent");
+      var prBtn = document.getElementById("portalTabParent");
+      var lockIcon = document.getElementById("parentTabLockIcon");
+      var lockBtn = document.getElementById("lockParentBtn");
+      if (!stBtn || !prBtn) return;
+
+      stBtn.className = "portal-tab" + (activePortalTab === "student" ? " active-student" : "");
+      prBtn.className = "portal-tab" + (activePortalTab === "parent" ? " active-parent" : "");
+      if (lockIcon) lockIcon.textContent = parentUnlocked ? "🔓" : "🔒";
+      if (lockBtn) lockBtn.classList.toggle("hidden", !parentUnlocked);
+    }
+
+    function switchPortalTab(tab) {
+      activePortalTab = tab;
+      updatePortalTabStyles();
+
+      var selector = document.getElementById("selectorView");
+      var study = document.getElementById("studyView");
+      var lockView = document.getElementById("parentLockView");
+      var parentView = document.getElementById("parentDrawer");
+      var switchBtn = document.getElementById("switchBtn");
+
+      if (tab === "student") {
+        lockView.classList.add("hidden");
+        parentView.classList.add("hidden");
+        if (currentPack) {
+          selector.classList.add("hidden");
+          study.classList.remove("hidden");
+          switchBtn.classList.remove("hidden");
+          document.getElementById("headerSubtitle").textContent =
+            currentPack.child_name + " • גיל " + ((currentProfile && currentProfile.age) || "—") + " • כיתה " + currentPack.grade + " • " + currentPack.subject_label;
+        } else {
+          selector.classList.remove("hidden");
+          study.classList.add("hidden");
+          switchBtn.classList.add("hidden");
+          document.getElementById("headerSubtitle").textContent = "בחרו שם ומקצוע כדי להתחיל ללמוד";
+          renderSelector();
+          renderSubjects();
+        }
+      } else {
+        selector.classList.add("hidden");
+        study.classList.add("hidden");
+        switchBtn.classList.add("hidden");
+        if (parentUnlocked) {
+          lockView.classList.add("hidden");
+          parentView.classList.remove("hidden");
+          document.getElementById("headerSubtitle").textContent = "מסך הורה — ניהול ילדים ותיקיות Google Drive";
+          renderChildrenManageList();
+          renderUploadProfileOptions();
+          loadDriveWebAppUrl();
+          syncSuggestedLevelHint();
+          updateLiveDrivePreview();
+          loadCurrentJsonToBox();
+        } else {
+          parentView.classList.add("hidden");
+          lockView.classList.remove("hidden");
+          document.getElementById("headerSubtitle").textContent = "גישה מוגנת בסיסמה";
+          document.getElementById("parentPinError").textContent = "";
+          var inp = document.getElementById("parentPinInput");
+          if (inp) { inp.value = ""; setTimeout(function() { inp.focus(); }, 50); }
+        }
+      }
+    }
+
+    function unlockParentMode() {
+      var inp = document.getElementById("parentPinInput");
+      var err = document.getElementById("parentPinError");
+      var val = (inp ? inp.value : "").trim();
+      if (val === PARENT_PASSWORD) {
+        parentUnlocked = true;
+        err.textContent = "";
+        switchPortalTab("parent");
+      } else {
+        err.textContent = "סיסמה שגויה. נסו שוב.";
+        if (inp) { inp.value = ""; inp.focus(); }
+      }
+    }
+
+    function lockParentMode() {
+      parentUnlocked = false;
+      switchPortalTab("student");
+    }
+
     function showSelector() {
       currentPack = null;
       currentProfile = null;
+      activePortalTab = "student";
+      updatePortalTabStyles();
+      document.getElementById("parentLockView").classList.add("hidden");
+      document.getElementById("parentDrawer").classList.add("hidden");
       document.getElementById("selectorView").classList.remove("hidden");
       document.getElementById("studyView").classList.add("hidden");
       document.getElementById("switchBtn").classList.add("hidden");
@@ -797,7 +1108,7 @@
       document.getElementById("studyView").classList.remove("hidden");
       document.getElementById("switchBtn").classList.remove("hidden");
       document.getElementById("headerSubtitle").textContent =
-        pack.child_name + " • גיל " + (currentProfile.age || "—") + " • כיתה " + pack.grade + " • " + pack.subject_label;
+        pack.child_name + " • גיל " + ((currentProfile && currentProfile.age) || "—") + " • כיתה " + pack.grade + " • " + pack.subject_label;
       document.getElementById("examTitle").textContent = pack.exam_title;
       document.getElementById("sourceBasis").textContent = pack.source_basis || "";
       updateProgress();
@@ -1116,8 +1427,11 @@
       document.getElementById("pfAge").value = "13";
       document.getElementById("pfGrade").value = "ח'";
       document.getElementById("pfSubject").value = "מדעים";
+      document.getElementById("pfExamTopic").value = "מבחן דצמבר";
+      document.getElementById("pfDriveUrl").value = "";
       document.getElementById("pfStartLevel").value = "auto";
       syncSuggestedLevelHint();
+      updateLiveDrivePreview();
     }
 
     function editChildProfile(childId, subject) {
@@ -1128,8 +1442,11 @@
       document.getElementById("pfAge").value = pr.age || 13;
       document.getElementById("pfGrade").value = pr.grade || "ח'";
       document.getElementById("pfSubject").value = pr.subject_label || pr.subject;
+      document.getElementById("pfExamTopic").value = pr.exam_topic || "מבחן דצמבר";
+      document.getElementById("pfDriveUrl").value = pr.drive_url || "";
       document.getElementById("pfStartLevel").value = pr.start_level || "auto";
       syncSuggestedLevelHint();
+      updateLiveDrivePreview();
     }
 
     function saveChildProfile() {
@@ -1137,24 +1454,37 @@
       var age = Number(document.getElementById("pfAge").value || 13);
       var grade = document.getElementById("pfGrade").value;
       var subjectLabel = document.getElementById("pfSubject").value.trim() || "מדעים";
+      var examTopic = document.getElementById("pfExamTopic").value.trim() || "מבחן דצמבר";
+      var driveUrl = document.getElementById("pfDriveUrl").value.trim();
       var startLevel = document.getElementById("pfStartLevel").value;
       var msg = document.getElementById("parentMsg");
       if (!name) { msg.style.color = "var(--danger)"; msg.textContent = "יש להזין שם ילד/ה."; return; }
 
       var subjectKey = subjectLabel.toLowerCase().indexOf("מדע") !== -1 ? "science" : slugifyId(subjectLabel, "");
       var childId = editingChildId ? editingChildId.split("::")[0] : slugifyId(name, subjectKey);
-      var newProfile = { child_id: childId, child_name: name, age: age, grade: grade, subject: subjectKey, subject_label: subjectLabel, start_level: startLevel };
+      var newProfile = {
+        child_id: childId,
+        child_name: name,
+        age: age,
+        grade: grade,
+        subject: subjectKey,
+        subject_label: subjectLabel,
+        exam_topic: examTopic,
+        drive_url: driveUrl,
+        start_level: startLevel
+      };
 
       profiles = profiles.filter(function(p) { return !(p.child_id === childId && p.subject === subjectKey); });
       profiles.push(newProfile);
       saveProfiles();
       loadAllPacks();
       renderChildrenManageList();
+      renderUploadProfileOptions();
       renderSelector();
       selectedChildId = childId;
       renderSubjects();
       msg.style.color = "var(--success)";
-      msg.textContent = "הפרופיל של " + name + " נשמר בהצלחה.";
+      msg.textContent = "הפרופיל של " + name + " ומבנה תיקיית ה-Drive נשמרו בהצלחה.";
     }
 
     function deleteChildProfile(childId, subject) {
@@ -1168,28 +1498,155 @@
       saveProfiles();
       loadAllPacks();
       renderChildrenManageList();
-      showSelector();
+      renderUploadProfileOptions();
+      renderSelector();
+      renderSubjects();
     }
 
     function renderChildrenManageList() {
       var box = document.getElementById("childrenManageList");
       box.innerHTML = profiles.map(function(pr) {
-        return '<div class="child-row"><div><strong>' + pr.child_name + '</strong> — גיל ' + (pr.age || "—") + ', כיתה ' + pr.grade + ', ' + (pr.subject_label || pr.subject) + '</div>' +
+        var path = getDriveFolderPath(pr);
+        var safePath = escapeJsAttr(path);
+        var safeChildId = escapeJsAttr(pr.child_id);
+        var safeSubject = escapeJsAttr(pr.subject);
+        var driveLink = pr.drive_url ? pr.drive_url : "https://drive.google.com/drive/my-drive";
+        var driveBtnText = pr.drive_url ? "פתח תיקייה בדרייב ↗" : "פתח Google Drive ↗";
+        return '<div class="child-card-manage">' +
+          '<div class="child-card-top">' +
+          '<div><strong>' + pr.child_name + '</strong> — גיל ' + (pr.age || "—") + ', כיתה ' + pr.grade + ', ' + (pr.subject_label || pr.subject) + ' (' + (pr.exam_topic || "מבחן דצמבר") + ')</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-          '<button type="button" class="small" onclick="editChildProfile(\'' + pr.child_id + '\', \'' + pr.subject + '\')">ערוך</button>' +
-          '<button type="button" class="small danger" onclick="deleteChildProfile(\'' + pr.child_id + '\', \'' + pr.subject + '\')">מחק</button>' +
-          '</div></div>';
+          '<button type="button" class="small" onclick="copyDrivePath(\'' + safePath + '\')">העתק נתיב</button>' +
+          '<a href="' + driveLink + '" target="_blank" rel="noopener" style="text-decoration:none;"><button type="button" class="small accent">' + driveBtnText + '</button></a>' +
+          '<button type="button" class="small" onclick="editChildProfile(\'' + safeChildId + '\', \'' + safeSubject + '\')">ערוך</button>' +
+          '<button type="button" class="small danger" onclick="deleteChildProfile(\'' + safeChildId + '\', \'' + safeSubject + '\')">מחק</button>' +
+          '</div></div>' +
+          '<div class="drive-tree">' + renderDriveTreeHtml(pr.child_name, pr.subject_label || pr.subject, pr.exam_topic || "מבחן דצמבר") + '</div>' +
+          '</div>';
       }).join("");
     }
 
-    function toggleParentDrawer() {
-      var el = document.getElementById("parentDrawer");
-      el.classList.toggle("hidden");
-      if (!el.classList.contains("hidden")) {
-        renderChildrenManageList();
-        syncSuggestedLevelHint();
-        loadCurrentJsonToBox();
+    var DRIVE_WEBAPP_URL_KEY = "study_pack_drive_webapp_url_v1";
+
+    function loadDriveWebAppUrl() {
+      var inp = document.getElementById("driveWebAppUrl");
+      if (inp) inp.value = safeStorage.getItem(DRIVE_WEBAPP_URL_KEY) || "";
+    }
+
+    function saveDriveWebAppUrl() {
+      var inp = document.getElementById("driveWebAppUrl");
+      if (inp) safeStorage.setItem(DRIVE_WEBAPP_URL_KEY, inp.value.trim());
+    }
+
+    function renderUploadProfileOptions() {
+      var sel = document.getElementById("uploadProfileSelect");
+      if (!sel) return;
+      var prev = sel.value;
+      sel.innerHTML = profiles.map(function(pr, idx) {
+        var val = pr.child_id + "::" + pr.subject;
+        var label = pr.child_name + " — " + (pr.subject_label || pr.subject) + " (" + (pr.exam_topic || "מבחן דצמבר") + ")";
+        return '<option value="' + escapeJsAttr(val) + '">' + label + '</option>';
+      }).join("");
+      if (prev && Array.prototype.some.call(sel.options, function(o) { return o.value === prev; })) {
+        sel.value = prev;
       }
+      updateUploadTargetPreview();
+    }
+
+    function getSelectedUploadProfile() {
+      var sel = document.getElementById("uploadProfileSelect");
+      if (!sel || !sel.value) return profiles[0] || null;
+      var parts = sel.value.split("::");
+      return profiles.find(function(pr) { return pr.child_id === parts[0] && pr.subject === parts[1]; }) || profiles[0] || null;
+    }
+
+    function updateUploadTargetPreview() {
+      var box = document.getElementById("uploadTargetPreview");
+      if (!box) return;
+      var pr = getSelectedUploadProfile();
+      if (!pr) { box.textContent = ""; return; }
+      box.innerHTML = 'תיקיית יעד ב-Google Drive: <strong>' + getDriveFolderPath(pr) + '</strong>';
+    }
+
+    function openSelectedUploadFolder() {
+      var pr = getSelectedUploadProfile();
+      var url = (pr && pr.drive_url) ? pr.drive_url : "https://drive.google.com/drive/my-drive";
+      window.open(url, "_blank", "noopener");
+    }
+
+    function fileToBase64(file) {
+      return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function() {
+          var res = String(reader.result || "");
+          var commaIdx = res.indexOf(",");
+          resolve(commaIdx !== -1 ? res.slice(commaIdx + 1) : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadFilesToDrive() {
+      var msg = document.getElementById("uploadStatusMsg");
+      var fileInput = document.getElementById("driveFileInput");
+      var pr = getSelectedUploadProfile();
+      var webAppUrl = (document.getElementById("driveWebAppUrl").value || "").trim();
+
+      if (!pr) {
+        msg.style.color = "var(--danger)";
+        msg.textContent = "לא נמצא פרופיל ילד/ה יעד.";
+        return;
+      }
+      if (!fileInput || !fileInput.files || !fileInput.files.length) {
+        msg.style.color = "var(--warn)";
+        msg.textContent = "בחרו לפחות קובץ אחד להעלאה.";
+        return;
+      }
+      if (!webAppUrl) {
+        msg.style.color = "var(--warn)";
+        msg.textContent = "כדי להעלות אוטומטית יש להזין כתובת Google Apps Script Web App. בינתיים אפשר ללחוץ על 'פתח תיקיית יעד בדרייב ↗' ולגרור את הקבצים.";
+        return;
+      }
+
+      msg.style.color = "var(--primary-dark)";
+      msg.textContent = "מעלה " + fileInput.files.length + " קבצים לתיקייה " + getDriveFolderPath(pr) + "...";
+
+      var okCount = 0;
+      for (var i = 0; i < fileInput.files.length; i++) {
+        var file = fileInput.files[i];
+        try {
+          var b64 = await fileToBase64(file);
+          var payload = {
+            rootFolder: DRIVE_ROOT_FOLDER,
+            childName: pr.child_name,
+            subjectLabel: pr.subject_label || pr.subject,
+            examTopic: pr.exam_topic || "מבחן דצמבר",
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            base64Data: b64
+          };
+          var resp = await fetch(webAppUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          okCount++;
+        } catch (err) {
+          msg.style.color = "var(--danger)";
+          msg.textContent = "שגיאה בהעלאת " + file.name + ": " + err.message;
+          return;
+        }
+      }
+
+      fileInput.value = "";
+      msg.style.color = "var(--success)";
+      msg.textContent = "נשלחו " + okCount + " קבצים בהצלחה לתיקייה: " + getDriveFolderPath(pr);
+    }
+
+    function toggleParentDrawer() {
+      switchPortalTab(activePortalTab === "parent" ? "student" : "parent");
     }
 
     function loadCurrentJsonToBox() {
