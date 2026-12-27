@@ -187,7 +187,6 @@
     button.success-btn { background: var(--success); color: #fff; border-color: var(--success); }
     button.warn-btn { background: var(--warn-soft); color: var(--warn); border-color: #fcd34d; }
     button.danger-btn { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
-    button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
     button.small { padding: 7px 12px; font-size: 0.86rem; }
     button.lg { padding: 13px 22px; font-size: 1.02rem; }
 
@@ -211,7 +210,7 @@
     .file-list {
       margin-top: 12px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
       gap: 10px;
     }
     .file-item {
@@ -274,12 +273,9 @@
       font-weight: 700;
       margin-left: 6px;
       margin-bottom: 6px;
+      background: #eef2ff;
+      color: #3730a3;
     }
-    .badge.topic { background: #eef2ff; color: #3730a3; }
-    .badge.l1 { background: var(--success-soft); color: var(--success); }
-    .badge.l2 { background: var(--primary-soft); color: var(--primary-dark); }
-    .badge.l3 { background: var(--warn-soft); color: var(--warn); }
-    .badge.l4 { background: var(--purple-soft); color: var(--purple); }
 
     .level-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
     .level-btn { padding: 8px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; }
@@ -306,20 +302,12 @@
     .summary-section { border-bottom: 1px solid var(--border); padding: 10px 0; }
     .summary-section:last-child { border-bottom: none; }
     .summary-section h4 { margin: 0 0 4px; color: #0f172a; font-size: 1rem; }
-    .summary-section p { margin: 0; color: #334155; }
+    .summary-section p { margin: 0; color: #334155; white-space: pre-line; }
 
     .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
     .stat-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
     .stat-val { font-size: 1.55rem; font-weight: 800; color: var(--primary-dark); }
     .stat-lbl { font-size: 0.82rem; color: var(--muted); }
-
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
-    table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 0.9rem; }
-    th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: right; }
-    th { background: #f8fafc; font-weight: 700; }
-    .score-good { background: var(--success-soft); color: var(--success); font-weight: 700; }
-    .score-mid { background: var(--warn-soft); color: var(--warn); font-weight: 700; }
-    .score-low { background: var(--danger-soft); color: var(--danger); font-weight: 700; }
 
     .progress-wrap { background: #e2e8f0; border-radius: 999px; height: 10px; overflow: hidden; margin-top: 6px; }
     .progress-fill { background: var(--accent); height: 100%; width: 0%; transition: width 0.25s ease; }
@@ -332,7 +320,7 @@
     <header>
       <div class="brand">
         <h1>מחולל מערכות לימוד למבחנים</h1>
-        <p>ללא שיתוף וללא הרשאות ענן — כל משפחה בוחרת את המקור האישי שלה לחומרי הלימוד</p>
+        <p>ללא שיתוף וללא הרשאות ענן — כל מבחן נבנה מהקבצים האישיים שבחרת</p>
       </div>
       <button id="restartBtn" type="button" class="small hidden" onclick="goToStep(1)">מבחן חדש</button>
     </header>
@@ -399,22 +387,22 @@
     <!-- ==================== STEP 2: PERSONAL SOURCES ==================== -->
     <section id="step2" class="card hidden">
       <h2>שלב 2: בחר איפה יושב מקור המידע האישי שלך</h2>
-      <p style="color:var(--muted);margin-top:0;font-size:0.94rem;">אין שיתוף כיתתי ואין חיבור חובה לענן. בחר את האפשרות שנוחה לך במכשיר:</p>
+      <p style="color:var(--muted);margin-top:0;font-size:0.94rem;">בעת יצירת המבחן, האפליקציה תבנה חבילת לימוד חדשה מתוך הקבצים שבחרת ותאפס את התרגול הקודם.</p>
 
       <div class="source-grid" id="sourceGrid">
         <div class="src-option selected" data-src="basket" onclick="selectSourceType('basket')">
           <div class="src-title">🧺 סל חומרים אישי בדפדפן</div>
-          <div class="src-desc">בחירה/צילום מרובה של תמונות, PDF או מסמכים ושמירה מקומית (IndexedDB) לעבודה מיידית.</div>
-          <span class="src-tag">מומלץ לטלפון ולפיילוט</span>
+          <div class="src-desc">העלאת קבצים מרובים (TXT, MD, JSON, CSV, תמונות, PDF) ושמירה מקומית ב-IndexedDB.</div>
+          <span class="src-tag">מומלץ לטלפון ולמחשב</span>
         </div>
         <div class="src-option" data-src="folder" onclick="selectSourceType('folder')">
           <div class="src-title">📁 תיקייה אישית במחשב</div>
-          <div class="src-desc">עגינה לתיקייה רגילה במחשב וטעינה חוזרת של קבצים בלחיצה.</div>
+          <div class="src-desc">קריאת קבצים מתיקייה מקומית ובניית מבחן מהתכנים שבה.</div>
           <span class="src-tag">דפדפני דסקטופ תומכים</span>
         </div>
         <div class="src-option" data-src="file" onclick="selectSourceType('file')">
           <div class="src-title">📄 קובץ "מקור אישי" אחד</div>
-          <div class="src-desc">סיכום או שאלות שתחזקת בקובץ Markdown / JSON / TXT — או הדבקה מהירה.</div>
+          <div class="src-desc">טעינת/הדבקת סיכום או JSON אישי ובניית מבחן ישירות ממנו.</div>
           <span class="src-tag">שליטה מלאה בטקסט</span>
         </div>
       </div>
@@ -422,9 +410,9 @@
       <!-- Option A: Local Basket -->
       <div id="panelBasket" class="source-panel">
         <h3 style="margin-bottom:6px;">סל חומרים אישי (שמירה מקומית ב-IndexedDB)</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">העלה תמונות של דפי ספר, מבחנים ישנים או סיכומים. אפשר להוסיף או למחוק בכל רגע.</p>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">בחר קבצים מהמחשב או מהטלפון. קבצי טקסט/Markdown/JSON יעובדו אוטומטית לשאלות וסיכומים; תמונות/PDF יוצגו כחומר מקור ויפיקו שאלות לפי שם/הקשר.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-          <input id="basketInput" type="file" multiple accept="image/*,.pdf,.doc,.docx,.txt" onchange="handleBasketFiles(this.files)" />
+          <input id="basketInput" type="file" multiple accept="image/*,.pdf,.txt,.md,.markdown,.json,.csv" onchange="handleBasketFiles(this.files)" />
           <button type="button" class="small danger-btn" onclick="clearBasket()">נקה סל</button>
         </div>
         <div id="basketList" class="file-list"></div>
@@ -433,7 +421,7 @@
       <!-- Option B: Local Folder -->
       <div id="panelFolder" class="source-panel hidden">
         <h3 style="margin-bottom:6px;">תיקייה אישית במחשב</h3>
-        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">בחר תיקייה קיימת במחשב שלך. האפליקציה תקרא את רשימת הקבצים ממנה (ב-iOS/דפדפנים ללא תמיכה תוצג חלופה אוטומטית).</p>
+        <p style="margin:0 0 12px;font-size:0.88rem;color:var(--muted);">בחר תיקייה קיימת במחשב. האפליקציה תקרא קבצי טקסט/סיכומים מתוכה בעת יצירת המבחן.</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <button type="button" class="primary" onclick="pickLocalFolder()">📂 בחר תיקייה במחשב</button>
           <button type="button" onclick="reloadLocalFolder()">🔄 טען מחדש מהתיקייה</button>
@@ -445,23 +433,21 @@
       <!-- Option C: Single Personal Source File -->
       <div id="panelFile" class="source-panel hidden">
         <h3 style="margin-bottom:6px;">קובץ "מקור אישי" (Markdown / JSON / TXT)</h3>
-        <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);">בחר קובץ סיכום/שאלות שאתה מתחזק במקום שלך, או ערוך/הדבק כאן טקסט מקור לעדכון המערכת.</p>
-        <input id="personalFileInput" type="file" accept=".md,.markdown,.json,.txt" onchange="handlePersonalFile(this.files)" style="margin-bottom:10px;" />
+        <p style="margin:0 0 10px;font-size:0.88rem;color:var(--muted);">טען קובץ מהמחשב או הדבק טקסט/סיכום — לחיצה על "צור מערכת לימוד למבחן" תבנה ממנו מבחן חדש.</p>
+        <input id="personalFileInput" type="file" accept=".md,.markdown,.json,.txt,.csv" onchange="handlePersonalFile(this.files)" style="margin-bottom:10px;" />
         <textarea id="personalSourceText" rows="6" placeholder="הדבק או ערוך כאן סיכום/שאלות (או טען קובץ .md / .json / .txt)..." oninput="savePersonalSourceText()"></textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           <button type="button" class="small" onclick="downloadPersonalTemplate()">⬇️ הורד תבנית JSON לדוגמה</button>
-          <button type="button" class="small accent" onclick="applyPersonalSourceToPack()">✅ החל מקור זה על המערכת</button>
+          <button type="button" class="small accent" onclick="applyPersonalSourceToPack(true)">✅ בדוק תצוגה מקדימה</button>
         </div>
         <div id="personalFileStatus" class="status-box ok hidden"></div>
       </div>
 
-      <div class="status-box info" style="margin-top:14px;">
-        <strong>הערה על חילוץ טקסט מתמונות:</strong> הקבצים נשמרים אצלך. אם העלית תמונות של ספרים/מבחנים, הכלי מציג אותן כחומר גלם ומאפשר כעת לתרגל על חבילת הלימוד המובנית (או להחליף אותה מיד דרך קובץ "מקור אישי" / JSON).
-      </div>
+      <div id="genMsg" class="status-box warn hidden"></div>
 
       <div class="actions-row" style="margin-top:20px;padding-top:14px;border-top:1px solid var(--border);">
         <button type="button" onclick="goToStep(1)">→ חזרה לפרטים</button>
-        <button type="button" class="success-btn lg" onclick="generateStudySystem()">✨ צור מערכת לימוד למבחן</button>
+        <button id="generateBtn" type="button" class="success-btn lg" onclick="generateStudySystem()">✨ צור מערכת לימוד חדשה מהקבצים</button>
       </div>
     </section>
 
@@ -478,6 +464,7 @@
             <div class="progress-wrap"><div id="overallProgressFill" class="progress-fill"></div></div>
           </div>
         </div>
+        <div id="activeSourcesBanner" class="status-box info" style="margin-top:10px;"></div>
       </div>
 
       <div class="tabs">
@@ -495,27 +482,38 @@
   </div>
 
   <script>
-    var CONFIG_KEY = "exam_gen_personal_config_v1";
-    var PROGRESS_KEY = "exam_gen_personal_progress_v1";
-    var PERSONAL_TEXT_KEY = "exam_gen_personal_source_text_v1";
+    var CONFIG_KEY = "exam_gen_personal_config_v2";
+    var PROGRESS_KEY = "exam_gen_personal_progress_v2";
+    var PERSONAL_TEXT_KEY = "exam_gen_personal_source_text_v2";
+    var ACTIVE_PACK_KEY = "exam_gen_active_pack_v2";
 
     var config = {
       name: "",
       grade: "ח'",
       subject: "מדעים",
-      examName: "מבחן דצמבר",
+      examName: "מבחן חדש",
       knowledge: "none",
-      sourceType: "basket", // basket | folder | file
-      folderName: ""
+      sourceType: "basket",
+      folderName: "",
+      examId: ""
     };
 
     var folderHandle = null;
+    var activeObjectUrls = [];
     var activeStudyTab = "summaries";
     var activeQuizLevel = 1;
-    var showAnswered = false;
     var shuffledOptionsCache = {};
     var fcIndex = 0;
     var fcFlipped = false;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function safeGet(k, fallback) {
       try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
@@ -524,12 +522,46 @@
       try { localStorage.setItem(k, JSON.stringify(val)); } catch (e) {}
     }
     function loadProgress() {
-      return safeGet(PROGRESS_KEY, { topicsRead: {}, quiz: {}, flashcards: {} });
+      return safeGet(PROGRESS_KEY, { examId: "", topicsRead: {}, quiz: {}, flashcards: {} });
     }
     function saveProgress(p) { safeSet(PROGRESS_KEY, p); }
 
+    function createFallbackPack(subject, examName) {
+      return {
+        sourceLabel: "חבילת ברירת מחדל (לא נטענו קבצים)",
+        filesSummary: [],
+        topics: [
+          {
+            id: "default_1",
+            title: subject + " — " + examName,
+            shortSummary: "לא הועלו קבצים עדיין. חזור לשלב 2 והעלה קבצי TXT/MD/JSON או תמונות ליצירת מבחן מותאם.",
+            sections: [{ h: "הנחיה", t: "העלה קבצים מהמחשב או הדבק סיכום אישי כדי להחליף את השאלות והסיכומים." }],
+            example: "",
+            trap: ""
+          }
+        ],
+        questions: [
+          {
+            id: "def_q1",
+            level: 1,
+            type: "mcq",
+            topic_id: "default_1",
+            prompt: "איך מייצרים מבחן חדש מתוך הקבצים שלך?",
+            options: ["בוחרים קבצים בשלב 2 ולוחצים על 'צור מערכת לימוד חדשה'", "משנים את שם הדפדפן", "מוחקים את ה-HTML", "אין אפשרות כזו"],
+            answer_index: 0,
+            explanation: "כל יצירת מבחן קוראת מחדש את המקור שבחרת ומחליפה את השאלות."
+          }
+        ],
+        flashcards: [
+          { topic_id: "default_1", q: "מה נשמר במערכת?", a: "הקבצים המקומיים שבחרת והתקדמות המבחן הנוכחי." }
+        ]
+      };
+    }
+
+    var STUDY_PACK = safeGet(ACTIVE_PACK_KEY, null) || createFallbackPack("מדעים", "מבחן חדש");
+
     // ==================== IndexedDB FOR BASKET ====================
-    var DB_NAME = "ExamPersonalSourcesDB";
+    var DB_NAME = "ExamPersonalSourcesDB_v2";
     var DB_STORE = "basket_files";
     function openBasketDB() {
       return new Promise(function(resolve, reject) {
@@ -594,7 +626,12 @@
       document.getElementById("basketInput").value = "";
       renderBasketList();
     }
+    function revokeBasketUrls() {
+      activeObjectUrls.forEach(function(u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+      activeObjectUrls = [];
+    }
     async function renderBasketList() {
+      revokeBasketUrls();
       var items = await listBasketFiles();
       var box = document.getElementById("basketList");
       if (!items.length) {
@@ -603,18 +640,28 @@
       }
       box.innerHTML = items.map(function(it) {
         var isImg = (it.type || "").indexOf("image/") === 0;
-        var url = isImg && it.blob ? URL.createObjectURL(it.blob) : "";
+        var url = "";
+        if (isImg && it.blob) {
+          url = URL.createObjectURL(it.blob);
+          activeObjectUrls.push(url);
+        }
         var kb = Math.max(1, Math.round((it.size || 0) / 1024));
         return '<div class="file-item">' +
           (isImg ? '<img class="file-thumb" src="' + url + '" alt="" />' : '<div class="file-thumb" style="display:flex;align-items:center;justify-content:center;font-size:1.5rem;">📄</div>') +
-          '<div class="file-name">' + it.name + '</div>' +
+          '<div class="file-name">' + escapeHtml(it.name) + '</div>' +
           '<div class="file-meta">' + kb + ' KB</div>' +
-          '<button type="button" class="small danger-btn" onclick="deleteBasketFile(' + it.id + ').then(renderBasketList)">הסר</button>' +
+          '<button type="button" class="small danger-btn" data-del-id="' + it.id + '">הסר</button>' +
           '</div>';
       }).join("");
+      box.querySelectorAll("[data-del-id]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          var id = Number(btn.getAttribute("data-del-id"));
+          deleteBasketFile(id).then(renderBasketList);
+        });
+      });
     }
 
-    // ==================== LOCAL FOLDER (File System Access API) ====================
+    // ==================== LOCAL FOLDER ====================
     function setFolderStatus(type, msg) {
       var el = document.getElementById("folderStatus");
       el.className = "status-box " + type;
@@ -623,7 +670,7 @@
     }
     async function pickLocalFolder() {
       if (!window.showDirectoryPicker) {
-        setFolderStatus("warn", "הדפדפן הזה אינו תומך בבחירת תיקייה ישירה (נפוץ ב-iOS Safari). אפשר להשתמש ב'סל חומרים אישי' או ב'קובץ מקור אישי'.");
+        setFolderStatus("warn", "הדפדפן הזה אינו תומך בבחירת תיקייה ישירה. השתמש ב'סל חומרים אישי' או ב'קובץ מקור אישי'.");
         return;
       }
       try {
@@ -644,16 +691,16 @@
       }
       var files = [];
       for await (var entry of folderHandle.values()) {
-        if (entry.kind === "file") files.push(entry.name);
+        if (entry.kind === "file") files.push(entry);
       }
       setFolderStatus("ok", "תיקייה פעילה: " + folderHandle.name + " (" + files.length + " קבצים)");
       var box = document.getElementById("folderFileList");
-      box.innerHTML = files.slice(0, 30).map(function(name) {
-        return '<div class="file-item"><div class="file-name">📄 ' + name + '</div></div>';
+      box.innerHTML = files.slice(0, 30).map(function(f) {
+        return '<div class="file-item"><div class="file-name">📄 ' + escapeHtml(f.name) + '</div></div>';
       }).join("");
     }
 
-    // ==================== PERSONAL SOURCE FILE ====================
+    // ==================== PERSONAL FILE ====================
     function handlePersonalFile(fileList) {
       if (!fileList || !fileList.length) return;
       var file = fileList[0];
@@ -663,6 +710,7 @@
         document.getElementById("personalSourceText").value = txt;
         savePersonalSourceText();
         var st = document.getElementById("personalFileStatus");
+        st.className = "status-box ok";
         st.textContent = "נטען הקובץ: " + file.name;
         st.classList.remove("hidden");
       };
@@ -674,7 +722,7 @@
     function downloadPersonalTemplate() {
       var sample = JSON.stringify({
         topics: [
-          { id: "custom_1", short: "נושא 1", title: "נושא 1 — סיכום אישי", shortSummary: "נקודות מפתח לחזרה מהירה." }
+          { id: "custom_1", title: "נושא 1 — סיכום אישי", shortSummary: "נקודות מפתח לחזרה מהירה." }
         ],
         questions: [
           { id: "cq_1", level: 1, type: "mcq", topic_id: "custom_1", prompt: "שאלה לדוגמה מהמקור האישי?", options: ["תשובה א", "תשובה ב", "תשובה ג", "תשובה ד"], answer_index: 0, explanation: "הסבר קצר." }
@@ -689,74 +737,161 @@
       a.download = "exam-source-template.json";
       a.click();
     }
-    function applyPersonalSourceToPack() {
+    function applyPersonalSourceToPack(previewOnly) {
       var raw = document.getElementById("personalSourceText").value.trim();
       var st = document.getElementById("personalFileStatus");
       if (!raw) {
         st.className = "status-box warn";
         st.textContent = "הדבק או טען קודם תוכן במקור האישי.";
         st.classList.remove("hidden");
-        return;
+        return null;
       }
-      try {
-        var parsed = JSON.parse(raw);
-        if (parsed.topics && parsed.topics.length) STUDY_PACK.topics = parsed.topics;
-        if (parsed.questions && parsed.questions.length) STUDY_PACK.questions = parsed.questions;
-        if (parsed.flashcards && parsed.flashcards.length) STUDY_PACK.flashcards = parsed.flashcards;
+      var pack = buildPackFromTextEntries([{ name: "מקור אישי", text: raw }], config.subject, config.examName);
+      if (previewOnly) {
         st.className = "status-box ok";
-        st.textContent = "מקור ה-JSON האישי הוחל בהצלחה על מערכת הלימוד!";
-        st.classList.remove("hidden");
-      } catch (e) {
-        // Treat as Markdown/text summary note for topic 1
-        STUDY_PACK.topics[0].shortSummary = raw.slice(0, 500);
-        st.className = "status-box ok";
-        st.textContent = "הטקסט האישי הוחל כסיכום מותאם לנושא הראשון.";
+        st.textContent = "מוכנים ליצירה: " + pack.topics.length + " נושאים, " + pack.questions.length + " שאלות ו-" + pack.flashcards.length + " כרטיסיות.";
         st.classList.remove("hidden");
       }
+      return pack;
     }
 
-    // ==================== DEFAULT STUDY PACK ====================
-    var STUDY_PACK = {
-      topics: [
-        {
-          id: "ch1_atom",
-          short: "פרק 1: אטום וטבלה מחזורית",
-          title: "פרק 1: מבנה האטום, יונים ומשפחות כימיות",
-          shortSummary: "פרוטונים (+) וניטרונים (0) בגרעין; אלקטרונים (-) סביבו. המספר האטומי קובע את זהות היסוד.",
-          familiarSections: [
-            { h: "מבנה האטום", t: "גרעין עם פרוטונים וניטרונים, וענן אלקטרונים סביבו. שינוי באלקטרונים יוצר יון." }
-          ],
-          deepSections: [
-            { h: "מבנה האטום ויונים", t: "המספר האטומי (מספר הפרוטונים) מגדיר את היסוד. יון חיובי נוצר ממסירת אלקטרונים, ויון שלילי מקליטתם." },
-            { h: "משפחות כימיות", t: "מתכות אלקליות פעילות מאוד עם מים; גזים אצילים יציבים מאוד." }
-          ],
-          example: "12 פרוטונים ו-10 אלקטרונים → יון 2+.",
-          trap: "שינוי במספר האלקטרונים לא משנה את סוג היסוד."
-        },
-        {
-          id: "ch2_acids",
-          short: "פרק 2: חומצות, בסיסים ו-pH",
-          title: "פרק 2: סולם pH ותגובת סתירה",
-          shortSummary: "חומצה < 7, ניטרלי = 7, בסיס > 7. תגובת סתירה מקרבת ל-7.",
-          familiarSections: [{ h: "pH ולקמוס", t: "חומצה הופכת לקמוס כחול לאדום; בסיס הופך אדום לכחול." }],
-          deepSections: [{ h: "גרף סתירה", t: "שלב א' עודף חומצה, שלב ב' קפיצה חדה סביב נקודת השוויון, שלב ג' עודף בסיס." }],
-          example: "מיץ לימון חומצי; סבון בסיסי.",
-          trap: "דילול במים אינו תגובת סתירה."
-        }
-      ],
-      questions: [
-        { id: "q1", level: 1, type: "mcq", topic_id: "ch1_atom", prompt: "מה קובע את זהות היסוד הכימי?", options: ["מספר הפרוטונים", "מספר הניטרונים", "צבע החומר", "מצב צבירה"], answer_index: 0, explanation: "המספר האטומי הוא מספר הפרוטונים." },
-        { id: "q2", level: 1, type: "mcq", topic_id: "ch2_acids", prompt: "מהו ערך pH של תמיסה ניטרלית?", options: ["7", "1", "14", "4"], answer_index: 0, explanation: "pH = 7 הוא ניטרלי." },
-        { id: "q3", level: 2, type: "mcq", topic_id: "ch1_atom", prompt: "אטום עם 12 פרוטונים ו-10 אלקטרונים הוא:", options: ["יון 2+", "יון 2-", "ניטרלי", "יסוד אחר"], answer_index: 0, explanation: "עודף של 2 מטענים חיוביים." },
-        { id: "q4", level: 3, type: "open", topic_id: "ch2_acids", prompt: "הסבר בקצרה מה קורה בנקודת השוויון בגרף סתירה.", model_answer: "קפיצה חדה בערך ה-pH סביב המעבר בין חומצה לבסיס." }
-      ],
-      flashcards: [
-        { topic_id: "ch1_atom", q: "מה קובע את זהות היסוד?", a: "מספר הפרוטונים בגרעין." },
-        { topic_id: "ch2_acids", q: "איך מגיב נייר לקמוס לחומצה?", a: "כחול הופך לאדום." }
-      ]
-    };
+    // ==================== PACK BUILDER FROM USER FILES ====================
+    function isTextLikeFile(name, mime) {
+      var n = (name || "").toLowerCase();
+      return /\.(txt|md|markdown|json|csv)$/.test(n) || (mime || "").indexOf("text/") === 0 || (mime || "").indexOf("json") >= 0;
+    }
 
-    // ==================== NAVIGATION & UI ====================
+    function splitSentences(text) {
+      return text
+        .replace(/\r\n/g, "\n")
+        .split(/[\n.!?\u05F3]+/)
+        .map(function(s) { return s.replace(/^[-*#\d.)\s]+/, "").trim(); })
+        .filter(function(s) { return s.length >= 18 && s.length <= 240; });
+    }
+
+    function buildPackFromTextEntries(entries, subject, examName, mediaNames) {
+      mediaNames = mediaNames || [];
+      // 1. Check if any entry is valid structured JSON pack
+      for (var i = 0; i < entries.length; i++) {
+        var raw = (entries[i].text || "").trim();
+        if (raw.startsWith("{")) {
+          try {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.questions) && parsed.questions.length) {
+              return {
+                sourceLabel: "קובץ JSON אישי (" + entries[i].name + ")",
+                filesSummary: entries.map(function(e) { return e.name; }).concat(mediaNames),
+                topics: (Array.isArray(parsed.topics) && parsed.topics.length) ? parsed.topics : [{
+                  id: "json_t1",
+                  title: subject + " — " + examName,
+                  shortSummary: "נטען מ-" + entries[i].name,
+                  sections: []
+                }],
+                questions: parsed.questions,
+                flashcards: (Array.isArray(parsed.flashcards) && parsed.flashcards.length) ? parsed.flashcards : []
+              };
+            }
+          } catch (e) {}
+        }
+      }
+
+      // 2. Build topics, MCQs, open questions & flashcards from extracted text
+      var topics = [];
+      var questions = [];
+      var flashcards = [];
+      var allSentences = [];
+
+      entries.forEach(function(entry, idx) {
+        var clean = (entry.text || "").trim();
+        var sents = splitSentences(clean);
+        allSentences = allSentences.concat(sents.map(function(s) { return { file: entry.name, text: s }; }));
+        var tid = "src_t_" + (idx + 1);
+        topics.push({
+          id: tid,
+          title: "מקור " + (idx + 1) + ": " + entry.name,
+          shortSummary: sents.slice(0, 3).join(" • ") || ("קובץ " + entry.name + " נטען למבחן."),
+          sections: sents.length
+            ? sents.slice(0, 6).map(function(s, si) { return { h: "נקודה " + (si + 1), t: s }; })
+            : [{ h: "תוכן", t: clean.slice(0, 400) || "לא זוהה טקסט קריא בקובץ." }],
+          example: sents[0] || "",
+          trap: ""
+        });
+      });
+
+      if (mediaNames.length) {
+        topics.push({
+          id: "media_pack",
+          title: "תמונות / PDF שהועלו (" + mediaNames.length + ")",
+          shortSummary: "קבצים חזותיים: " + mediaNames.join(", "),
+          sections: mediaNames.map(function(mn) { return { h: mn, t: "חומר גלם חזותי שצורף למבחן." }; }),
+          example: "",
+          trap: "חילוץ טקסט אוטומטי מתמונות בעברית מוגבל בדפדפן סטטי; מומלץ לצרף סיכום TXT/MD."
+        });
+      }
+
+      // Generate MCQs from sentences
+      var pool = allSentences.slice(0, 12);
+      pool.forEach(function(item, i) {
+        var distractors = allSentences
+          .filter(function(_, j) { return j !== i; })
+          .map(function(x) { return x.text; });
+        var opts = [item.text];
+        while (opts.length < 4) {
+          var fallbackOpt = distractors.shift() || ("היגד מסיח #" + opts.length + " מתוך " + subject);
+          if (opts.indexOf(fallbackOpt) === -1) opts.push(fallbackOpt);
+        }
+        questions.push({
+          id: "gen_q_" + i,
+          level: (i % 3) + 1,
+          type: "mcq",
+          topic_id: "src_t_1",
+          prompt: "איזה מהמשפטים הבאים מופיע במקור (" + item.file + ")?",
+          options: opts,
+          answer_index: 0,
+          explanation: "מתוך " + item.file + ": " + item.text
+        });
+        if (i < 6) {
+          flashcards.push({
+            topic_id: "src_t_1",
+            q: "הסבר במילים שלך (" + item.file + "):",
+            a: item.text
+          });
+        }
+      });
+
+      // Add open question for uploaded media files if no text sentences existed
+      if (!questions.length && mediaNames.length) {
+        mediaNames.forEach(function(mn, idx) {
+          questions.push({
+            id: "media_q_" + idx,
+            level: 1,
+            type: "open",
+            topic_id: "media_pack",
+            prompt: "סכם ב-2–3 משפטים את הנושא המרכזי בקובץ " + mn + ".",
+            model_answer: "התייחס לכותרת, למונחים המרכזיים ולדוגמה המופיעה בדף."
+          });
+          flashcards.push({
+            topic_id: "media_pack",
+            q: "מה הנושא העיקרי ב-" + mn + "?",
+            a: "השווה מול הדף המקורי שצילמת/העלית."
+          });
+        });
+      }
+
+      if (!questions.length) {
+        return createFallbackPack(subject, examName);
+      }
+
+      return {
+        sourceLabel: mediaNames.length ? "קבצים מרובים + תמונות/PDF" : "קבצים אישיים מהמחשב",
+        filesSummary: entries.map(function(e) { return e.name; }).concat(mediaNames),
+        topics: topics,
+        questions: questions,
+        flashcards: flashcards.length ? flashcards : [{ topic_id: topics[0].id, q: "שאלת חזרה", a: topics[0].shortSummary }]
+      };
+    }
+
+    // ==================== NAVIGATION & GENERATION ====================
     function goToStep(stepNum) {
       document.getElementById("step1").classList.toggle("hidden", stepNum !== 1);
       document.getElementById("step2").classList.toggle("hidden", stepNum !== 2);
@@ -814,15 +949,90 @@
       goToStep(2);
     }
 
-    function generateStudySystem() {
-      activeStudyTab = config.knowledge === "ready" ? "quiz" : "summaries";
-      goToStep(3);
+    async function generateStudySystem() {
+      var genMsg = document.getElementById("genMsg");
+      var btn = document.getElementById("generateBtn");
+      btn.disabled = true;
+      genMsg.className = "status-box info";
+      genMsg.textContent = "קורא את הקבצים שבחרת ובונה מבחן חדש...";
+      genMsg.classList.remove("hidden");
+
+      try {
+        var entries = [];
+        var mediaNames = [];
+
+        if (config.sourceType === "basket") {
+          var items = await listBasketFiles();
+          for (var i = 0; i < items.length; i++) {
+            var it = items[i];
+            if (isTextLikeFile(it.name, it.type) && it.blob && it.blob.text) {
+              var txt = await it.blob.text();
+              entries.push({ name: it.name, text: txt });
+            } else {
+              mediaNames.push(it.name);
+            }
+          }
+        } else if (config.sourceType === "folder") {
+          if (!folderHandle) {
+            genMsg.className = "status-box warn";
+            genMsg.textContent = "לא נבחרה תיקייה פעילה. לחץ על 'בחר תיקייה במחשב' או עבור לסל החומרים.";
+            btn.disabled = false;
+            return;
+          }
+          for await (var entry of folderHandle.values()) {
+            if (entry.kind === "file") {
+              var f = await entry.getFile();
+              if (isTextLikeFile(f.name, f.type)) {
+                entries.push({ name: f.name, text: await f.text() });
+              } else {
+                mediaNames.push(f.name);
+              }
+            }
+          }
+        } else if (config.sourceType === "file") {
+          var raw = document.getElementById("personalSourceText").value.trim();
+          if (raw) entries.push({ name: "מקור אישי", text: raw });
+        }
+
+        if (!entries.length && !mediaNames.length) {
+          genMsg.className = "status-box warn";
+          genMsg.textContent = "לא נמצאו קבצים במקור שבחרת. העלה קבצים או הדבק טקסט לפני יצירת המבחן.";
+          btn.disabled = false;
+          return;
+        }
+
+        STUDY_PACK = buildPackFromTextEntries(entries, config.subject, config.examName, mediaNames);
+        safeSet(ACTIVE_PACK_KEY, STUDY_PACK);
+
+        // Reset previous exam progress & option shuffle cache so old questions never leak
+        config.examId = "exam_" + Date.now();
+        safeSet(CONFIG_KEY, config);
+        shuffledOptionsCache = {};
+        fcIndex = 0;
+        fcFlipped = false;
+        saveProgress({ examId: config.examId, topicsRead: {}, quiz: {}, flashcards: {} });
+
+        var levels = STUDY_PACK.questions.map(function(q) { return q.level || 1; });
+        activeQuizLevel = levels.indexOf(1) !== -1 ? 1 : (levels[0] || 1);
+        activeStudyTab = config.knowledge === "ready" ? "quiz" : "summaries";
+
+        genMsg.classList.add("hidden");
+        goToStep(3);
+      } catch (err) {
+        genMsg.className = "status-box err";
+        genMsg.textContent = "שגיאה בבניית המבחן: " + (err && err.message ? err.message : err);
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function renderStudyHeader() {
-      var srcNames = { basket: "סל חומרים אישי", folder: "תיקייה אישית במחשב", file: "קובץ מקור אישי" };
       document.getElementById("studyTitle").textContent = config.name + " • " + config.subject + " (" + config.examName + ")";
-      document.getElementById("studyMeta").textContent = "כיתה " + config.grade + " • מקור: " + (srcNames[config.sourceType] || "מקומי");
+      document.getElementById("studyMeta").textContent = "כיתה " + config.grade + " • " + (STUDY_PACK.sourceLabel || "מקור אישי");
+      var files = STUDY_PACK.filesSummary || [];
+      document.getElementById("activeSourcesBanner").textContent = files.length
+        ? "קבצים שנבנו מהם המבחן (" + files.length + "): " + files.join(", ")
+        : "מבחן מבוסס טקסט אישי.";
       updateOverallProgress();
     }
 
@@ -855,21 +1065,22 @@
       document.getElementById("tabSummaries").innerHTML = STUDY_PACK.topics.map(function(t) {
         var body = "";
         if (k === "mastered" || k === "ready") {
-          body = "<p>" + t.shortSummary + "</p>";
-        } else if (k === "familiar") {
-          body = (t.familiarSections || []).map(function(s) { return "<div class='summary-section'><h4>" + s.h + "</h4><p>" + s.t + "</p></div>"; }).join("");
+          body = "<p>" + escapeHtml(t.shortSummary || "") + "</p>";
         } else {
-          body = (t.deepSections || []).map(function(s) { return "<div class='summary-section'><h4>" + s.h + "</h4><p>" + s.t + "</p></div>"; }).join("") +
-            (t.example ? "<div class='status-box info'><strong>דוגמה:</strong> " + t.example + "</div>" : "") +
-            (t.trap ? "<div class='status-box warn'><strong>מלכודת:</strong> " + t.trap + "</div>" : "");
+          var secs = t.sections || t.deepSections || [];
+          body = secs.map(function(s) {
+            return "<div class='summary-section'><h4>" + escapeHtml(s.h || "") + "</h4><p>" + escapeHtml(s.t || "") + "</p></div>";
+          }).join("");
+          if (!body) body = "<p>" + escapeHtml(t.shortSummary || "") + "</p>";
+          if (t.trap) body += "<div class='status-box warn'><strong>שים לב:</strong> " + escapeHtml(t.trap) + "</div>";
         }
-        return "<div class='card'><h3>" + t.title + "</h3>" + body + "</div>";
+        return "<div class='card'><h3>" + escapeHtml(t.title || "") + "</h3>" + body + "</div>";
       }).join("");
     }
 
     function getShuffledOptions(q) {
       if (!shuffledOptionsCache[q.id]) {
-        shuffledOptionsCache[q.id] = q.options.map(function(text, origIdx) { return { text: text, origIdx: origIdx }; })
+        shuffledOptionsCache[q.id] = (q.options || []).map(function(text, origIdx) { return { text: text, origIdx: origIdx }; })
           .sort(function() { return Math.random() - 0.5; });
       }
       return shuffledOptionsCache[q.id];
@@ -881,7 +1092,7 @@
       var bar = "<div class='level-bar'>" + levels.map(function(n) {
         return "<button type='button' class='level-btn " + (activeQuizLevel === n ? "active" : "") + "' onclick='activeQuizLevel=" + n + ";renderQuiz();'>רמה " + n + "</button>";
       }).join("") + "</div>";
-      var qs = STUDY_PACK.questions.filter(function(q) { return q.level === activeQuizLevel; });
+      var qs = STUDY_PACK.questions.filter(function(q) { return (q.level || 1) === activeQuizLevel; });
       if (!qs.length) qs = STUDY_PACK.questions;
       var html = "<div class='card'>" + bar + "</div>" + qs.map(function(q, idx) {
         var st = prog.quiz[q.id] || {};
@@ -892,21 +1103,34 @@
               if (opt.origIdx === q.answer_index && st.correct) cls += " correct";
               else if (opt.origIdx === st.selectedOrigIdx && !st.correct) cls += " wrong";
             }
-            return "<button type='button' class='" + cls + "' onclick='answerMcq(\"" + q.id + "\"," + opt.origIdx + ")'>" + opt.text + "</button>";
+            return "<button type='button' class='" + cls + "' data-qid='" + escapeHtml(q.id) + "' data-idx='" + opt.origIdx + "'>" + escapeHtml(opt.text) + "</button>";
           }).join("");
-          return "<div class='card'><h4>שאלה " + (idx + 1) + ": " + q.prompt + "</h4>" + opts +
-            (st.selectedOrigIdx !== undefined ? "<div class='status-box " + (st.correct ? "ok" : "err") + "'>" + q.explanation + "</div>" : "") + "</div>";
+          return "<div class='card'><h4>שאלה " + (idx + 1) + ": " + escapeHtml(q.prompt) + "</h4>" + opts +
+            (st.selectedOrigIdx !== undefined ? "<div class='status-box " + (st.correct ? "ok" : "err") + "'>" + escapeHtml(q.explanation || "") + "</div>" : "") + "</div>";
         }
-        return "<div class='card'><h4>שאלה פתוחה: " + q.prompt + "</h4>" +
-          "<textarea oninput='saveOpen(\"" + q.id + "\",this.value)'>" + (st.openText || "") + "</textarea>" +
-          "<div class='status-box info'><strong>תשובת מודל:</strong> " + q.model_answer + "</div>" +
-          "<button type='button' class='small primary' onclick='markOpenDone(\"" + q.id + "\")'>סמן כנפתר ✅</button></div>";
+        return "<div class='card'><h4>שאלה פתוחה: " + escapeHtml(q.prompt) + "</h4>" +
+          "<textarea data-open-id='" + escapeHtml(q.id) + "'>" + escapeHtml(st.openText || "") + "</textarea>" +
+          "<div class='status-box info'><strong>תשובת מודל:</strong> " + escapeHtml(q.model_answer || "") + "</div>" +
+          "<button type='button' class='small primary' data-mark-id='" + escapeHtml(q.id) + "'>סמן כנפתר ✅</button></div>";
       }).join("");
-      document.getElementById("tabQuiz").innerHTML = html;
+      var box = document.getElementById("tabQuiz");
+      box.innerHTML = html;
+      box.querySelectorAll("[data-qid]").forEach(function(btn) {
+        btn.addEventListener("click", function() {
+          answerMcq(btn.getAttribute("data-qid"), Number(btn.getAttribute("data-idx")));
+        });
+      });
+      box.querySelectorAll("[data-open-id]").forEach(function(ta) {
+        ta.addEventListener("input", function() { saveOpen(ta.getAttribute("data-open-id"), ta.value); });
+      });
+      box.querySelectorAll("[data-mark-id]").forEach(function(btn) {
+        btn.addEventListener("click", function() { markOpenDone(btn.getAttribute("data-mark-id")); });
+      });
     }
 
     function answerMcq(qid, origIdx) {
       var q = STUDY_PACK.questions.find(function(x) { return x.id === qid; });
+      if (!q) return;
       var prog = loadProgress();
       prog.quiz[qid] = { selectedOrigIdx: origIdx, correct: origIdx === q.answer_index };
       saveProgress(prog);
@@ -917,29 +1141,45 @@
     function markOpenDone(qid) { var p = loadProgress(); p.quiz[qid] = p.quiz[qid] || {}; p.quiz[qid].openDone = true; saveProgress(p); updateOverallProgress(); renderQuiz(); }
 
     function renderFlashcards() {
-      var prog = loadProgress();
-      var cards = STUDY_PACK.flashcards;
-      var c = cards[fcIndex];
+      var cards = STUDY_PACK.flashcards || [];
+      if (!cards.length) {
+        document.getElementById("tabFlashcards").innerHTML = "<div class='card'>אין כרטיסיות בחבילה הנוכחית.</div>";
+        return;
+      }
+      var c = cards[fcIndex % cards.length];
       document.getElementById("tabFlashcards").innerHTML =
-        "<div class='card'><div class='flashcard " + (fcFlipped ? "flipped" : "") + "' onclick='fcFlipped=!fcFlipped;renderFlashcards();'>" +
-        "<div class='fc-label'>" + (fcFlipped ? "תשובה" : "שאלה להורה (" + (fcIndex + 1) + "/" + cards.length + ")") + "</div>" +
-        "<div class='fc-text'>" + (fcFlipped ? c.a : c.q) + "</div></div>" +
+        "<div class='card'><div class='flashcard " + (fcFlipped ? "flipped" : "") + "' id='fcCard'>" +
+        "<div class='fc-label'>" + (fcFlipped ? "תשובה" : "שאלה להורה (" + ((fcIndex % cards.length) + 1) + "/" + cards.length + ")") + "</div>" +
+        "<div class='fc-text'>" + escapeHtml(fcFlipped ? c.a : c.q) + "</div></div>" +
         "<div class='fc-grade-row'>" +
         "<button type='button' class='success-btn' onclick='gradeFc(\"know\")'>ידע מצוין ✅</button>" +
         "<button type='button' class='warn-btn' onclick='gradeFc(\"partial\")'>חלקי ⚠️</button>" +
         "<button type='button' class='danger-btn' onclick='gradeFc(\"dont\")'>לא ידע ❌</button></div>" +
         "<div class='actions-row'><button type='button' onclick='fcIndex=(fcIndex-1+cards.length)%cards.length;fcFlipped=false;renderFlashcards();'>→ קודם</button>" +
         "<button type='button' class='primary' onclick='fcIndex=(fcIndex+1)%cards.length;fcFlipped=false;renderFlashcards();'>הבא ←</button></div></div>";
+      document.getElementById("fcCard").addEventListener("click", function() { fcFlipped = !fcFlipped; renderFlashcards(); });
     }
-    function gradeFc(s) { var p = loadProgress(); p.flashcards[fcIndex] = s; saveProgress(p); fcIndex = (fcIndex + 1) % STUDY_PACK.flashcards.length; fcFlipped = false; renderFlashcards(); }
+    function gradeFc(s) {
+      var cards = STUDY_PACK.flashcards || [];
+      if (!cards.length) return;
+      var p = loadProgress();
+      p.flashcards[fcIndex] = s;
+      saveProgress(p);
+      fcIndex = (fcIndex + 1) % cards.length;
+      fcFlipped = false;
+      renderFlashcards();
+    }
 
     function renderResults() {
       var prog = loadProgress();
       var total = STUDY_PACK.questions.length;
-      var ok = STUDY_PACK.questions.filter(function(q) { var st = prog.quiz[q.id]; return q.type === "mcq" ? (st && st.correct) : (st && st.openDone); }).length;
+      var ok = STUDY_PACK.questions.filter(function(q) {
+        var st = prog.quiz[q.id];
+        return q.type === "mcq" ? (st && st.correct) : (st && st.openDone);
+      }).length;
       var pct = total ? Math.round((ok / total) * 100) : 0;
       document.getElementById("tabResults").innerHTML =
-        "<div class='card'><h3>סיכום תוצאות — " + config.name + "</h3>" +
+        "<div class='card'><h3>סיכום תוצאות — " + escapeHtml(config.name) + "</h3>" +
         "<div class='stats-row'><div class='stat-box'><div class='stat-val'>" + pct + "%</div><div class='stat-lbl'>תרגול (" + ok + "/" + total + ")</div></div></div></div>";
     }
 
@@ -950,7 +1190,7 @@
         document.getElementById("stName").value = config.name;
         document.getElementById("stGrade").value = config.grade || "ח'";
         document.getElementById("stSubject").value = config.subject || "מדעים";
-        document.getElementById("stExam").value = config.examName || "מבחן דצמבר";
+        document.getElementById("stExam").value = config.examName || "מבחן חדש";
         selectKnowledge(config.knowledge || "none");
       }
       var savedTxt = "";
